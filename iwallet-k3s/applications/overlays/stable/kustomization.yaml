@@ -13,8 +13,10 @@ labels:
 # Release version of this track. Change only here when releasing.
 images:
   - name: ewallet/customermgmt
+    newName: localhost:5000/ewallet/customermgmt
     newTag: hydrogen-v1.6.0
   - name: ewallet/programmngr-mgmt
+    newName: localhost:5000/ewallet/programmngr-mgmt
     newTag: hydrogen-v1.6.0
 patches:
   - target: {kind: ConfigMap, name: customermgmt-config}
