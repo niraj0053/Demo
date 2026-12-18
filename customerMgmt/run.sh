@@ -1,4 +1,5 @@
 #!/bin/bash
+# Started by the Jenkins pipeline test: this comment only exists to trigger a customermgmt build.
 AGENT_FILE=opentelemetry-javaagent.jar
 
 ELASTIC_APM_AGENT=elastic-apm-agent.jar
