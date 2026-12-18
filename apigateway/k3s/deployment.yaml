@@ -1,0 +1,85 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-gateway
+  labels:
+    app.kubernetes.io/name: api-gateway
+    app.kubernetes.io/part-of: iwallet
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: api-gateway
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: api-gateway
+        app.kubernetes.io/part-of: iwallet
+    spec:
+      terminationGracePeriodSeconds: 45
+      # The image entrypoint runs krakend directly when started as uid 1000 (it only calls
+      # su-exec when root, which needs capabilities we drop). docker-compose used root.
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+      containers:
+        - name: krakend
+          image: krakend:2.10.2
+          imagePullPolicy: IfNotPresent
+          # Same arguments as docker-compose (-d debug, -c config); logs go to stdout.
+          args: ["krakend", "run", "-d", "-c", "/etc/krakend/krakend.json"]
+          ports:
+            - name: https
+              containerPort: 8080
+          volumeMounts:
+            - name: config
+              mountPath: /etc/krakend/krakend.json
+              subPath: krakend.json
+              readOnly: true
+            - name: certificates
+              mountPath: /etc/krakend/certificates
+              readOnly: true
+          startupProbe:
+            httpGet:
+              path: /__health
+              port: https
+              scheme: HTTPS
+            periodSeconds: 3
+            failureThreshold: 40
+          readinessProbe:
+            httpGet:
+              path: /__health
+              port: https
+              scheme: HTTPS
+            periodSeconds: 10
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet:
+              path: /__health
+              port: https
+              scheme: HTTPS
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 6
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sleep", "10"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+      volumes:
+        - name: config
+          configMap:
+            name: api-gateway-config
+        - name: certificates
+          secret:
+            secretName: api-gateway-tls

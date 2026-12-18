@@ -1,0 +1,397 @@
+name: customermgmt-ddd
+version: 1
+description: customerMgmt workflow - branch/session gate, DDD-layered design, docker build on apply, push + PR on archive
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Git / GitHub tool split, deliberate and referenced by the instructions below.
+# The GitHub MCP server cannot see the working tree and cannot push local
+# commits, so local repo state stays on the git CLI:
+#   git CLI     → status, branch, commit, push  (local repo state)
+#   github MCP  → pull requests, PR/CI status   (`github` server, pull_requests
+#                 toolset; declared in iWalletX/.mcp.json)
+# ─────────────────────────────────────────────────────────────────────────────
+
+artifacts:
+  - id: proposal
+    generates: proposal.md
+    description: Initial proposal document outlining the change
+    template: proposal.md
+    instruction: |
+      ## Workflow gate — do this BEFORE writing proposal.md
+
+      Mandatory, in order. Do not create the proposal until all three pass.
+
+      1. **Clean tree.** Run `git status --porcelain` and
+         `git log --branches --not --remotes --oneline`. If there are any
+         uncommitted changes, staged changes, or unpushed commits, STOP and ask
+         the user to commit, stash, or push first. Do not stage, commit, or
+         discard anything on their behalf.
+      2. **Feature branch.** Create and check out a branch named exactly the
+         change name (kebab-case): `git checkout -b <change-name>`, branched
+         from the current `main`. If the branch already exists locally, check it
+         out instead of recreating it.
+      3. **Rename the session.** Rename the current Claude Code session to the
+         change name, so branch and session always match.
+
+      Do all analysis, planning, and implementation for this change on that same
+      branch in that same session — never switch branches or sessions mid-change.
+
+      ## Then create the proposal
+
+      Establish WHY this change is needed.
+
+      Sections:
+      - **Why**: 1-2 sentences on the problem or opportunity. What problem does this solve? Why now?
+      - **What Changes**: Bullet list of changes. Be specific about new capabilities, modifications, or removals. Mark breaking changes with **BREAKING**.
+      - **Capabilities**: Identify which specs will be created or modified:
+        - **New Capabilities**: List capabilities being introduced. Each becomes a new `specs/<name>/spec.md`. Use kebab-case names (e.g., `user-auth`, `data-export`).
+        - **Modified Capabilities**: List existing capabilities whose REQUIREMENTS are changing. Only include if spec-level behavior changes (not just implementation details). Each needs a delta spec file. Check `openspec/specs/` for existing spec names. Leave empty if no requirement changes.
+      - **Impact**: Affected code, APIs, dependencies, or systems.
+
+      IMPORTANT: The Capabilities section is critical. It creates the contract between
+      proposal and specs phases. Research existing specs before filling this in.
+      Each capability listed here will need a corresponding spec file.
+
+      Keep it concise (1-2 pages). Focus on the "why" not the "how" -
+      implementation details belong in design.md.
+
+      This is the foundation - specs, design, and tasks all build on this.
+    requires: []
+
+  - id: specs
+    generates: "specs/**/*.md"
+    description: Detailed specifications for the change
+    template: spec.md
+    instruction: |
+      Create specification files that define WHAT the system should do.
+
+      Create one spec file per capability listed in the proposal's Capabilities section.
+      - New capabilities: use the exact kebab-case name from the proposal (specs/<capability>/spec.md).
+      - Modified capabilities: use the existing spec folder name from openspec/specs/<capability>/ when creating the delta spec at specs/<capability>/spec.md.
+
+      Delta operations (use ## headers):
+      - **ADDED Requirements**: New capabilities
+      - **MODIFIED Requirements**: Changed behavior - MUST include full updated content
+      - **REMOVED Requirements**: Deprecated features - MUST include **Reason** and **Migration**
+      - **RENAMED Requirements**: Name changes only - use FROM:/TO: format
+
+      Format requirements:
+      - Each requirement: `### Requirement: <name>` followed by description
+      - Use SHALL/MUST for normative requirements (avoid should/may)
+      - Each scenario: `#### Scenario: <name>` with WHEN/THEN format
+      - **CRITICAL**: Scenarios MUST use exactly 4 hashtags (`####`). Using 3 hashtags or bullets will fail silently.
+      - Every requirement MUST have at least one scenario.
+
+      MODIFIED requirements workflow:
+      1. Locate the existing requirement in openspec/specs/<capability>/spec.md
+      2. Copy the ENTIRE requirement block (from `### Requirement:` through all scenarios)
+      3. Paste under `## MODIFIED Requirements` and edit to reflect new behavior
+      4. Ensure header text matches exactly (whitespace-insensitive)
+
+      Common pitfall: Using MODIFIED with partial content loses detail at archive time.
+      If adding new concerns without changing existing behavior, use ADDED instead.
+
+      Example:
+      ```
+      ## ADDED Requirements
+
+      ### Requirement: User can export data
+      The system SHALL allow users to export their data in CSV format.
+
+      #### Scenario: Successful export
+      - **WHEN** user clicks "Export" button
+      - **THEN** system downloads a CSV file with all user data
+
+      ## REMOVED Requirements
+
+      ### Requirement: Legacy export
+      **Reason**: Replaced by new export system
+      **Migration**: Use new export endpoint at /api/v2/export
+      ```
+
+      Specs should be testable - each scenario is a potential test case.
+    requires:
+      - proposal
+
+  - id: design
+    generates: design.md
+    description: Technical design document, structured as a layer/package/class/method hierarchy
+    template: design.md
+    instruction: |
+      Create the design document that explains HOW to implement the change.
+
+      Be terse. Sacrifice grammar for conciseness. No prose, no filler sentences.
+
+      Structure changes as a 5-level hierarchy using markdown headings so the
+      document has a navigable outline. Each level has its own heading depth and
+      icon:
+        1. `##` layer     — prefix with the layer icon
+        2. `###` package  — prefix with 📁, use the package path (e.g. domain/model/token)
+        3. `####` class   — prefix with 📦
+        4. `#####` method — prefix with ⚙️
+        5. list of changes — one-line `-` bullets, grouped by category (see below)
+      Layer icons: 🎯 Application, 🧠 Domain, 🔌 Ports/Adapters, 🏗️ Infrastructure, 🗄️ DB Migration.
+      Use this exact hierarchy format:
+        ## 🧠 Domain Layer
+        ### 📁 <package/path>
+        #### 📦 <ClassName/Entity/ValueObject>
+        ##### ⚙️ <methodName>
+        - **✅ Validation**
+          - <check 1>
+        - **🧩 Domain logic**
+          - <change 1>
+      Repeat packages within a layer, classes within a package, and methods within
+      a class as needed. The `#####` method level is optional: omit it when the change
+      is not method-scoped (e.g. adding enum constants, fields, or annotations) and
+      list `-` bullets directly under the `####` class heading. DB Migration has no
+      class/method levels — list `-` bullets directly under the layer heading.
+
+      Under each method, group the changes by category. Each category is a bold
+      icon+label bullet, and its change bullets are indented one level (2 spaces)
+      beneath it so the list reads clearly. Include only the categories that apply,
+      and keep them in this order:
+        - **✅ Validation**   — argument/precondition checks and the error codes they raise
+        - **🧩 Domain logic** — core computation, state changes, business-rule outcomes
+        - **💾 Persistence**  — repository / store interactions (save, find, exists)
+        - **📣 Events**       — domain events raised
+        - **↩️ Returns**      — the value the method returns
+      If a method has a single change under one category, still label it. Category
+      grouping is the ONLY nesting allowed (one level): the bold category bullet,
+      then its indented change bullets.
+
+      Rules:
+      - Only include layers that have actual changes. Omit empty layers entirely.
+      - Each change bullet must be one line, no explanations.
+      - No "Context", "Goals", "Decisions", "Risks", or "Migration Plan" sections — layer hierarchy only
+        (the only extra sections allowed are "Upstream Error Handling" and "HTTP Status Code Mapping", below).
+      - Class and method names must be exact (match the codebase). No placeholders.
+
+      ### Conditional section: Upstream Error Handling (second to last, just above HTTP Status Code Mapping)
+      > **Note:** Add this section ONLY when the change adds, modifies or newly calls an outbound
+      > upstream client under `infrastructure/**` (a `Rest*Service` / WebClient / RestTemplate call to
+      > another service). Omit it entirely when no outbound call is involved.
+
+      Use exactly the heading `## 🔗 Upstream Error Handling` (the
+      iwallet-infrastructure-integration-test-writer agent reads this table as its first source of
+      truth; the current client code is never the source of truth for failure handling). One row per
+      client method × status / fault:
+
+        | Upstream | Client method | Status / fault | Exception | Error code |
+        |----------|---------------|----------------|-----------|------------|
+        | programmngr-service | RestProgramManagerService.isActive | 404 | UpstreamServerException | PROGRAM_MANAGER_NOT_FOUND |
+        | programmngr-service | RestProgramManagerService.isActive | other 4xx | UpstreamServerException | PROGRAM_MANAGER_SERVICE_REJECTED |
+        | programmngr-service | RestProgramManagerService.isActive | 5xx | UpstreamServerException | PROGRAM_MANAGER_SERVICE_UNAVAILABLE |
+        | programmngr-service | RestProgramManagerService.isActive | timeout (> 5s) | UpstreamServerException | PROGRAM_MANAGER_SERVICE_TIMEOUT |
+        | programmngr-service | RestProgramManagerService.isActive | connection reset | UpstreamServerException | PROGRAM_MANAGER_SERVICE_UNAVAILABLE |
+        | programmngr-service | RestProgramManagerService.isActive | 200 with non-boolean body | UpstreamServerException | PROGRAM_MANAGER_INVALID_RESPONSE |
+
+      Rules:
+      - **Every** upstream failure (every 4xx including 404, every 5xx, timeout, connection reset,
+        malformed success body) throws `com.integra.common.infrastrure.exception.customException.UpstreamServerException`
+        whose message is the `DefinedErrorCodes.ErrorCodes` code (`new UpstreamServerException(ErrorCodes.X.toString())`).
+        The infrastructure layer never throws JDK/domain exceptions (`NoSuchElementException`, `IllegalStateException`)
+        for an upstream response, never lets Spring/Netty defaults (`WebClientResponseException`,
+        `WebClientRequestException`) escape, and never returns a silent null/false.
+      - Every client method the change touches has rows for: 404, other 4xx, 5xx, timeout and connection reset.
+      - Error codes must exist in `DefinedErrorCodes.ErrorCodes` (or be added by this change). No placeholders.
+      - **Every error code in this table must also appear in the 🌐 HTTP Status Code Mapping table** when the call
+        is reachable from a REST endpoint; that is where its HTTP status is decided.
+      - The timeout row states the timeout value; a client with no timeout is a design gap to fix in this change.
+      - If the client lacks any of this handling today, add the fix to the 🏗️ Infrastructure layer bullets above.
+
+      ### Conditional section: HTTP Status Code Mapping (always LAST, at the bottom)
+      > **Note:** Add this section ONLY when the design / generated code must be callable
+      > from the ports/adapter web service layer (a `@RestController` under `ports/adapter/**`),
+      > i.e. the change adds or modifies a REST endpoint, or an application-service method
+      > that a REST controller invokes. Omit it entirely for changes that are not reachable
+      > over HTTP (Kafka listeners, internal-only domain/infrastructure changes).
+
+      Use exactly the heading `## 🌐 HTTP Status Code Mapping` (the
+      iwallet-adapter-integration-test-writer agent gates on this heading and treats the
+      table as the source of truth for its tests). Render it as a table, one row per
+      exception / error code the endpoint can surface:
+
+        | Endpoint | Exception / Error code | HTTP status |
+        |----------|------------------------|-------------|
+        | POST /persons/{id}/custom-fields | PERSON_NOT_FOUND | 404 Not Found |
+
+      Mapping rules (pick the status by the meaning of the error, not by where it is thrown):
+      - not found / does not exist (e.g. `PERSON_NOT_FOUND`, `CUSTOM_FIELD_DO_NOT_EXISTS`, `ERR_DOES_NOT_EXIST`) → `404 Not Found`
+      - already exists / duplicate / unique-value clash (e.g. `CUSTOM_FIELD_ALREADY_EXISTS`, `ERR_ALREADY_DEFINED`) → `409 Conflict`
+      - required / format / length / invalid argument (e.g. `*_REQUIRED`, `*_FORMAT_INVALID`, `*_LENGTH_EXCEEDED`) → `400 Bad Request`
+      - business-rule / state violation on a well-formed request (e.g. `FULL_KYC_DISABLED`) → `422 Unprocessable Entity`
+      - caller not authenticated → `401 Unauthorized`; authenticated but not permitted → `403 Forbidden`
+      - not active (e.g. `PM_NOT_ACTIVE`, `*_NOT_ACTIVE`) → `403 Forbidden`
+      - upstream error codes from the 🔗 Upstream Error Handling table, by meaning: upstream "not found"
+        (e.g. `PROGRAM_MANAGER_NOT_FOUND`) → `404 Not Found`; upstream rejected the request / invalid upstream
+        response / upstream unavailable → `502 Bad Gateway`; upstream timeout → `504 Gateway Timeout`
+      - unexpected / unmapped exception → `500 Internal Server Error`
+      Rules:
+      - List every error code raised in the ✅ Validation / 🧩 Domain logic bullets above that can reach the endpoint.
+      - Error codes must exist in `DefinedErrorCodes.ErrorCodes` (or be added by this change). No placeholders.
+      - Endpoint column: HTTP method + path; leave blank only if the row applies to every endpoint of the change.
+    requires:
+      - proposal
+
+  - id: tasks
+    generates: tasks.md
+    description: Implementation checklist with trackable tasks
+    template: tasks.md
+    instruction: |
+      Create the task list that breaks down the implementation work.
+
+      **IMPORTANT: Follow the template below exactly.** The apply phase parses
+      checkbox format to track progress. Tasks not using `- [ ]` won't be tracked.
+
+      Guidelines:
+      - Group related tasks under ## numbered headings
+      - Each task MUST be a checkbox: `- [ ] X.Y Task description`
+      - Tasks should be small enough to complete in one session
+      - Order tasks by dependency (what must be done first?)
+
+      Reference specs for what needs to be built, design for how to build it.
+      Each task should be verifiable - you know when it's done.
+
+      ### Required section: Unit tests
+
+      Under the `## Verification` section, define a separate `## Unit tests` section
+      (distinct from general verification and from runtime/manual verification).
+      List every test CLASS as its own `###` sub-heading with its test count and the
+      capability it covers, and under each class list ALL of its test cases as `-`
+      checkbox bullets — one per test method, `` `methodName` `` followed by a one-line
+      description. Put the exact `mvn ... -Dtest='...'` run command at the top of the
+      section. Keep runtime/manual checks that cannot be unit-tested in their own
+      `## Runtime verification (deferred)` section. Example:
+        ## Unit tests
+        Run: `mvn -o test -Dtest='FooTest,BarTest'` — **N tests, all passing**.
+        ### `FooTest` — 3 tests (some-capability)
+        - [x] `doesX_whenY_returnsZ` — one-line description
+
+      Test method names must be exact (match the test source). No placeholders.
+
+      ### Required section: Integration tests
+
+      If the change touches persistence, Kafka, or cross-service calls, add a
+      `## Integration tests` section directly after `## Unit tests`, in the same
+      format (class sub-headings, one checkbox per IT test method, the exact
+      failsafe run command at the top, e.g.
+      `mvn -o failsafe:integration-test -Dit.test='FooIntegrationTest,BarIntegrationTest'`).
+      Integration test classes MUST end in `IntegrationTest` — failsafe in this
+      module includes only `**/*IntegrationTest.java`, and surefire excludes them.
+      Write them with `/iwallet.integrationtest <change-name>`; write domain unit
+      tests with `/iwallet.unittest customerMgmt <target>`. If the change
+      introduces no integration-level behavior, state that explicitly instead of
+      adding an empty section.
+
+      ### Required section: Coverage and test report
+
+      Unit tests passing is not evidence the change is covered — a green suite can
+      leave a new branch entirely unexercised. Add a `## Coverage` section directly
+      after the test sections, tasks run in this order — coverage agent first,
+      gaps closed, tests re-run, then a report written:
+        ## Coverage
+        - [ ] N.1 Run the `code-coverage` agent (or `/iwallet.coverage customerMgmt --all --change <change-name>`) FIRST — unit AND integration tiers, scoped to this change's changed files. Record line/branch coverage, pass/fail counts, and risk-ranked gaps per changed file.
+        - [ ] N.2 For every uncovered line or branch **inside the changed code**, either add a unit or integration test for it (adding the test case to the `## Unit tests` / `## Integration tests` sections above) or record in the task why it is deliberately not covered. Do not close this task with unexplained gaps.
+        - [ ] N.3 Re-run the unit test command and (if present) the integration test command from above to confirm every test — including any added while closing gaps — passes.
+        - [ ] N.4 Write the complete test report: total unit/integration tests run and passing, final line/branch coverage per changed file, and the disposition (test added, or justified as uncovered) of every gap the agent found.
+      The agent measures and reports only — it never writes tests, so any gap it
+      finds becomes a real task here. Name the changed files explicitly in N.1 so
+      the agent scopes to them rather than reporting whole-service coverage.
+
+      ### Required section: Build
+
+      The build task MUST build the docker image via the project's `./build.sh`
+      script — never a bare `mvn`/`./mvnw` package step. `./build.sh` already runs
+      `mvn dependency:resolve`, `mvn versions:set`, and `mvn clean package -DskipTests`
+      before `docker build`, so a separate maven build task is redundant. Write it as:
+        ## Build
+        - [ ] N.1 Build the service and docker image: `./build.sh` (optionally `./build.sh <docker-repository>`; defaults to `ewallet`).
+      Note in the task that `./build.sh` stops and removes the running
+      `customermgmt` container and prunes dangling images. Unit-test runs stay
+      as plain `mvn -o test -Dtest='...'` commands in the `## Unit tests` section.
+
+      ### Required section: Release
+
+      Make archive/push/PR real tracked tasks, so apply is not "done" until they
+      happen. Add this as the LAST numbered section:
+        ## Release
+        - [ ] N.1 Archive the change (moves it to `openspec/changes/archive/`) and commit with a message referencing the archived change name.
+        - [ ] N.2 Push the feature branch to `origin`: `git push -u origin <change-name>`.
+        - [ ] N.3 Ask the user whether to raise a PR. If yes, open it against `main` via the `github` MCP server (`create_pull_request`) and report the URL. If no, stop and report the pushed branch.
+    requires:
+      - specs
+      - design
+
+apply:
+  requires: [tasks]
+  tracks: tasks.md
+  instruction: |
+    Read the context files, work through pending tasks in order, and mark each
+    complete as you go. Pause if you hit blockers or need clarification.
+
+    Stay on the change's feature branch for the whole apply phase — do not switch
+    branches or sessions.
+
+    ## Build (docker)
+
+    Build the service as a docker image via the project script, never a bare
+    maven package step:
+
+        ./build.sh              # defaults to the `ewallet` docker repository
+        ./build.sh <repo>       # optional explicit docker repository
+
+    `./build.sh` runs `mvn dependency:resolve`, `mvn versions:set`, and
+    `mvn clean package -DskipTests`, then `docker build`. It also stops and
+    removes the running `customermgmt` container and prunes dangling
+    images — expect the running service to go down and come back on the new
+    image. Unit tests stay as `mvn -o test -Dtest='...'`; they are not part of
+    the docker build.
+
+    The build task is complete only once the image actually builds. If it fails,
+    fix the cause and rebuild — do not mark it done and move on.
+
+    ## Testing & Coverage
+
+    Before the release steps, run testing in this order — coverage agent
+    first, gaps closed, tests re-run, then a complete report:
+
+    1. **Coverage agent first.** Run the `code-coverage` agent (or
+       `/iwallet.coverage customerMgmt --all --change <change-name>`) — unit AND integration tiers,
+       scoped to this change's changed files. Pass it the explicit list of
+       production files the change touched and the unit/integration test
+       classes that cover them, so it reports diff coverage rather than
+       whole-service coverage. Record line/branch coverage, pass/fail counts,
+       and risk-ranked gaps per changed file.
+    2. **Close the gaps.** A passing suite is not a covered change. Treat any
+       uncovered line or branch **inside the changed code** as a finding: add
+       a unit or integration test for it, or state in the tasks file why it is
+       deliberately uncovered. The agent measures and reports only — it never
+       writes tests, so closing the gap is your job.
+    3. **Re-run unit and integration tests.** After adding any tests, re-run
+       the plain `mvn -o test -Dtest='...'` command and, if the change has
+       integration tests, `mvn -o failsafe:integration-test -Dit.test='...'`,
+       to confirm everything — including the newly added tests — passes.
+    4. **Write the complete report.** Total unit/integration tests run and
+       passing, final line/branch coverage per changed file, and how every gap
+       the agent found was resolved (test added, or justified as uncovered).
+
+    Coverage is not a reason to stop: report the numbers, act on the gaps, and
+    carry on to the release steps.
+
+    ## When every task is complete
+
+    Run these in order, reporting the result of each:
+
+    1. **Archive** — archive the change so it moves to
+       `openspec/changes/archive/<date>-<change-name>/`, then commit everything
+       with a message referencing the archived change name.
+    2. **Push** — `git push -u origin <change-name>`, the feature branch created
+       during the proposal phase. Never push to `main`.
+    3. **Ask about the PR** — ask the user whether to raise a pull request. Wait
+       for the answer; do not open one unprompted.
+       - **Yes** → open it against `main` using the `github` MCP server's
+         `create_pull_request` tool (not `gh`, not the web UI). Title from the
+         change name; body summarizing the proposal's Why / What Changes and
+         linking the archived change directory. Report the PR URL, then check its
+         CI status via the same server.
+       - **No** → stop. Report the branch name and that it is pushed with no PR.

@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: broker
+  labels:
+    app.kubernetes.io/name: broker
+    app.kubernetes.io/part-of: iwallet
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: broker
+  ports:
+    - name: kafka
+      port: 9092
+      targetPort: kafka

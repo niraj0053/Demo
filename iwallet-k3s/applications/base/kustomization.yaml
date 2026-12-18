@@ -1,0 +1,7 @@
+# Each service owns its Kubernetes manifests in <service>/k3s/ next to its code and compose file.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../../customerMgmt/k3s
+  - ../../../programMngrMgmt/k3s
+  - ../../../apigateway/k3s

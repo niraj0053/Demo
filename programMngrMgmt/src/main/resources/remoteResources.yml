@@ -1,0 +1,40 @@
+wallet-compliance:
+  host: "http://walletcompliance-service:8080"
+
+  MinimalKycLimits:
+    regulatoryAuthorityLimitsExistsPath: "/walletcompliance/minimalKyc/regulatoryAuthorityLimits/isExists"
+    issuerLimitsExistsPath: "/walletcompliance/minimalKyc/issuerLimits/isExists"
+
+  FullKycLimits:
+    regulatoryAuthorityLimitsExistsPath: "/walletcompliance/fullKyc/regulatoryAuthorityLimits/isExists"
+    issuerLimitsExistsPath: "/walletcompliance/fullKyc/issuerLimits/isExists"
+
+  NoKycLimits:
+    regulatoryAuthorityLimitsExistsPath: "/walletcompliance/noKyc/regulatoryAuthorityLimits/isExists"
+    issuerLimitsExistsPath: "/walletcompliance/noKyc/issuerLimits/isExists"
+
+
+  FullKycVelocity:
+    regulatoryAuthorityVelocityExistsPath: "/walletcompliance/fullKyc/regulatoryAuthorityVelocity/isExists"
+    issuerVelocityExistsPath: "/walletcompliance/fullKyc/issuerVelocity/isExists"
+
+  MinimalKycVelocity:
+    regulatoryAuthorityVelocityExistsPath: "/walletcompliance/minimalKyc/regulatoryAuthorityVelocity/isExists"
+    issuerVelocityExistsPath: "/walletcompliance/minimalKyc/issuerVelocity/isExists"
+
+  NoKycVelocity:
+    regulatoryAuthorityVelocityExistsPath: "/walletcompliance/noKyc/regulatoryAuthorityVelocity/isExists"
+    issuerVelocityExistsPath: "/walletcompliance/noKyc/issuerVelocity/isExists"
+
+
+customermgmt:
+  host: "http://customermgmt-service:8080"
+
+  DomainConfiguration:
+    isPresent: "/customermgmt/domainConfifuration/isExists"
+    
+iam:
+  host: "http://identityaccessmgmt-service:8080"
+  
+  DomainConfiguration:
+    isPresent: "/IdentityAccessMgmt/domainConfiguration/isExists"

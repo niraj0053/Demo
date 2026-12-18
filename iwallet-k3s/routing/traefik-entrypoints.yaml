@@ -1,0 +1,41 @@
+# Configures the bundled K3s Traefik through the K3s helm controller (no root, no K3s reinstall):
+#  1. two extra entrypoints: "primary" (main URL) and "preview" (direct canary URL). They are NOT
+#     exposed on the Traefik LoadBalancer Service: clients reach them via `kubectl port-forward`
+#     bound to 127.0.0.1 (see docs). Ports 8100/8101 are Traefik container ports.
+#  2. cross-namespace routing: the weighted TraefikService in iwallet-stable must point at the
+#     api-gateway Service in iwallet-canary. K3s's Traefik forbids that by default. This loosens
+#     one isolation rule for the whole cluster (any route may reference any namespace's Service).
+#  3. JSON access logs, so the traffic split and the error rate per track can be measured
+#     (`kubectl -n kube-system logs deploy/traefik`).
+# Both entrypoints serve HTTPS using Traefik's built-in self-signed default certificate
+# (clients must accept it, e.g. curl -k). Replace it with a real certificate for anything but a local demo.
+apiVersion: helm.cattle.io/v1
+kind: HelmChartConfig
+metadata:
+  name: traefik
+  namespace: kube-system
+spec:
+  valuesContent: |-
+    ports:
+      primary:
+        port: 8100
+        protocol: TCP
+        expose:
+          default: false
+        http:
+          tls:
+            enabled: true
+      preview:
+        port: 8101
+        protocol: TCP
+        expose:
+          default: false
+        http:
+          tls:
+            enabled: true
+    providers:
+      kubernetesCRD:
+        allowCrossNamespace: true
+    additionalArguments:
+      - "--accesslog=true"
+      - "--accesslog.format=json"

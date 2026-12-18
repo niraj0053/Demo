@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: iwallet-stable
+  labels:
+    iwallet.io/tier: application
+    iwallet.io/track: stable

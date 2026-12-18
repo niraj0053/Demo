@@ -1,0 +1,29 @@
+# STABLE track: the version everyone uses. To finish a canary rollout, set the tags below to the
+# new version (a normal rolling update), then set the traffic split back to canary-0.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: iwallet-stable
+resources:
+  - ../../base
+labels:
+  - pairs:
+      iwallet.io/track: stable
+    includeSelectors: false
+    includeTemplates: true
+# Release version of this track. Change only here when releasing.
+images:
+  - name: ewallet/customermgmt
+    newTag: hydrogen-v1.6.0
+  - name: ewallet/programmngr-mgmt
+    newTag: hydrogen-v1.6.0
+patches:
+  - target: {kind: ConfigMap, name: customermgmt-config}
+    patch: |-
+      - {op: replace, path: /data/iWALLET_VERSION, value: hydrogen-v1.6.0}
+  - target: {kind: ConfigMap, name: programmngr-config}
+    patch: |-
+      - {op: replace, path: /data/iWALLET_VERSION, value: hydrogen-v1.6.0}
+  - target: {kind: Middleware, name: environment-headers}
+    patch: |-
+      - {op: replace, path: /spec/headers/customResponseHeaders/X-Iwallet-Environment, value: STABLE}
+      - {op: replace, path: /spec/headers/customResponseHeaders/X-Iwallet-Release, value: hydrogen-v1.6.0}

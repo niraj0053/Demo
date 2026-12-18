@@ -1,0 +1,448 @@
+// package com.integra.customermgmt.domain.model.KYC.Person;
+
+// import com.integra.common.AssertionConcern;
+// import com.integra.customermgmt.domain.model.BrokerId;
+// import com.integra.customermgmt.domain.model.DomainConfiguration.GroupConfiguration.GroupDomainConfigurationService;
+// import com.integra.customermgmt.domain.model.Group.GroupId;
+// import com.integra.customermgmt.domain.model.KYC.Account;
+// import com.integra.customermgmt.domain.model.KYC.ContactInformation;
+// import com.integra.customermgmt.domain.model.KYC.CustomFieldServices;
+// import com.integra.customermgmt.domain.model.KYC.EmailAddress;
+// import com.integra.customermgmt.domain.model.KYC.MobileNumber;
+// import com.integra.customermgmt.domain.model.KYC.PostalAddress;
+// import com.integra.customermgmt.domain.model.Permission.groupPermission.GroupPermission;
+// import com.integra.customermgmt.domain.model.Permission.groupPermission.GroupPermissionRepository;
+// import com.integra.customermgmt.domain.model.Permission.personPermission.PersonPermission;
+// import com.integra.customermgmt.domain.model.Permission.personPermission.PersonPermissionRepository;
+// import com.integra.customermgmt.domain.model.ProgramManagerId;
+// import com.integra.customermgmt.infrastructure.exceptionHandler.DefinedErrorCodes;
+// import java.util.Map;
+
+// /**
+//  * PersonService
+//  */
+// public class PersonService extends AssertionConcern {
+
+//         private final PersonRepository personRepository;
+//         private final CustomFieldServices customFieldServices;
+//         private final GroupPermissionRepository groupPermissionRepository;
+//         private final PersonPermissionRepository personPermissionRepository;
+//         private final GroupDomainConfigurationService groupDomainConfigurationService;
+
+//         public PersonService(
+//                         PersonRepository personRepository,
+//                         CustomFieldServices customFieldServices,
+//                         GroupPermissionRepository groupPermissionRepository,
+//                         PersonPermissionRepository personPermissionRepository,
+//                         GroupDomainConfigurationService groupDomainConfigurationService) {
+//                 this.personRepository = personRepository;
+//                 this.customFieldServices = customFieldServices;
+//                 this.groupPermissionRepository = groupPermissionRepository;
+//                 this.personPermissionRepository = personPermissionRepository;
+//                 this.groupDomainConfigurationService = groupDomainConfigurationService;
+//         }
+
+//         public static PersonID generatePersonId(
+//                         String id,
+//                         MobileNumber mobileNumber) {
+//                 PersonID personId = null;
+
+//                 if (id != null)
+//                         personId = new PersonID(id);
+//                 else
+//                         personId = new PersonID(mobileNumber.number());
+
+//                 return personId;
+//         }
+
+//         public static PersonID getPersonId(MobileNumber mobileNumber) {
+//                 PersonID personId = new PersonID(mobileNumber.number());
+//                 return personId;
+//         }
+
+//         public Boolean searchKeysExists(
+//                         ProgramManagerId programManagerId,
+//                         String searchKey,
+//                         String searchKeyValue) {
+//                 Boolean exists = personRepository.existsByProgramManagerIdAndSearchKey(
+//                                 programManagerId.id(),
+//                                 searchKey,
+//                                 searchKeyValue);
+//                 return exists;
+//         }
+
+//         public void assertCustomFieldsUnique(
+//                         ProgramManagerId programManagerId,
+//                         Map<String, Object> customFields) {
+
+//                 for (Map.Entry<String, Object> entry : customFields.entrySet()) {
+//                         String customFieldId = entry.getKey();
+//                         Object customFieldValue = entry.getValue();
+//                         if (customFieldServices.isUnique(programManagerId, customFieldId)) {
+//                                 assertCustomFieldNotExists(programManagerId, customFieldId, customFieldValue);
+//                         }
+//                 }
+//         }
+
+//         public void assertCustomFieldNotExists(
+//                         ProgramManagerId programManagerId,
+//                         String customFieldId,
+//                         Object customFieldValue) {
+
+//                 Map<String, String> searchKeysMapping = customFieldServices.getSearchKeysValues(programManagerId,
+//                                 Map.of(customFieldId, customFieldValue));
+
+//                 for (Map.Entry<String, String> entry : searchKeysMapping.entrySet()) {
+//                         String searchKey = entry.getKey();
+//                         String searchKeyValue = entry.getValue();
+//                         boolean exists = searchKeysExists(programManagerId, searchKey, searchKeyValue);
+//                         this.assertStateFalse(
+//                                         exists,
+//                                         DefinedErrorCodes.ErrorCodes.CUSTOM_FIELD_VALUE_ALREADY_EXIST.toString());
+//                 }
+//         }
+
+//         public Boolean mobileNumberExists(
+//                         ProgramManagerId programManagerId,
+//                         MobileNumber mobileNumber) {
+//                 Boolean exists = personRepository.existsBymobileNumberAndProgramManagerId(
+//                                 mobileNumber,
+//                                 programManagerId);
+//                 return exists;
+//         }
+
+//         public void assertMobileNumberNotExists(
+//                         ProgramManagerId programManagerId,
+//                         MobileNumber mobileNumber) {
+//                 Boolean exists = mobileNumberExists(programManagerId, mobileNumber);
+//                 this.assertStateFalse(
+//                                 exists,
+//                                 DefinedErrorCodes.ErrorCodes.MOBILE_NUMBER_ALREADY_EXISTS.toString());
+//         }
+
+//         public void assertUniqueCustomFieldNotExistExcludingPersonId(
+//                         ProgramManagerId programManagerId,
+//                         PersonID personID,
+//                         String customFieldId,
+//                         Object customFieldValue) {
+
+//                 Boolean isUnique = customFieldServices.isUnique(programManagerId, customFieldId);
+//                 if (!isUnique) {
+//                         return;
+//                 }
+
+//                 Map<String, String> searchKeysMapping = customFieldServices.getSearchKeysValues(
+//                                 programManagerId,
+//                                 Map.of(customFieldId, customFieldValue));
+
+//                 for (Map.Entry<String, String> entry : searchKeysMapping.entrySet()) {
+//                         String searchKey = entry.getKey();
+//                         String searchKeyValue = entry.getValue();
+
+//                         Boolean exists = personRepository.existsByProgramManagerIdAndSearchKeyExcludingPerson(
+//                                         programManagerId.id(),
+//                                         searchKey,
+//                                         searchKeyValue,
+//                                         personID.id());
+
+//                         this.assertStateFalse(
+//                                         exists,
+//                                         DefinedErrorCodes.ErrorCodes.CUSTOM_FIELD_VALUE_ALREADY_EXIST.toString());
+//                 }
+//         }
+
+//         public Boolean assertPersonIsActive(
+//                         PersonID personID,
+//                         ProgramManagerId programManagerId) {
+//                 Person person = personRepository.getPersonByPersonIDAndProgramManagerId(
+//                                 personID,
+//                                 programManagerId);
+//                 Boolean isPersonActive = person.currentStatus().isActive();
+//                 this.assertStateTrue(
+//                                 isPersonActive,
+//                                 DefinedErrorCodes.ErrorCodes.PERSON_NOT_ACTIVE.toString());
+//                 return isPersonActive;
+//         }
+
+//         public Map<String, Object> findCustomFields(
+//                         ProgramManagerId programManagerId,
+//                         PersonID personID) {
+//                 Person person = personRepository.getPersonByPersonIDAndProgramManagerId(
+//                                 personID,
+//                                 programManagerId);
+
+//                 Map<String, Object> customFields = person.customFields();
+//                 return customFields;
+//         }
+
+//         public String findCustomFieldValueById(
+//                         ProgramManagerId programManagerId,
+//                         PersonID personID,
+//                         String customFieldId) {
+//                 Person person = personRepository.getPersonByPersonIDAndProgramManagerId(
+//                                 personID,
+//                                 programManagerId);
+
+//                 Map<String, Object> customFields = person.customFields();
+//                 this.assertStateTrue(
+//                                 customFields.containsKey(customFieldId),
+//                                 DefinedErrorCodes.ErrorCodes.CUSTOM_FIELD_NOT_FOUND.toString());
+//                 Object customFieldValue = customFields.get(customFieldId);
+
+//                 return customFieldValue.toString();
+//         }
+
+//         public void validateBrokerIdRequirement(
+//                         String programManagerId,
+//                         BrokerId brokerId,
+//                         Boolean isBrokerIdRequired) {
+
+//                 // Check if broker ID was provided
+//                 boolean isBrokerIdProvided = (brokerId != null && brokerId.id() != null && !brokerId.id().isEmpty());
+
+//                 if (isBrokerIdRequired && !isBrokerIdProvided) {
+//                         // Broker ID is required by configuration but not provided
+//                         this.assertArgumentFalse(
+//                                         true, // Force the assertion to fail
+//                                         DefinedErrorCodes.ErrorCodes.BROKER_ID_IS_REQUIRED.toString());
+//                 }
+
+//                 if (!isBrokerIdRequired && isBrokerIdProvided) {
+//                         // Broker ID is provided but not required by configuration
+//                         this.assertArgumentFalse(
+//                                         true, // Force the assertion to fail
+//                                         DefinedErrorCodes.ErrorCodes.BROKER_ID_NOT_REQUIRED.toString());
+//                 }
+
+//                 // If we reach here, the broker ID requirement is satisfied
+//         }
+
+//         public void assertBrokerCanRegisterPerson(
+//                         ProgramManagerId programManagerId,
+//                         BrokerId brokerId,
+//                         GroupId groupId) {
+
+//                 boolean isBrokerIdRequired = groupDomainConfigurationService
+//                                 .isPersonBrokerIdRequiredConfigured(programManagerId.id(), groupId.id());
+//                 validateBrokerIdRequirement(
+//                                 programManagerId.id(),
+//                                 brokerId,
+//                                 isBrokerIdRequired);
+//                 if (isBrokerIdRequired) {
+//                         assertBrokerExists(programManagerId, brokerId);
+//                         Person broker = fetchBrokerDetails(programManagerId, brokerId);
+//                         assertGroupAllowsPersonRegistration(broker);
+//                         assertPersonHasPermissionToRegister(broker);
+//                 }
+
+//         }
+
+//         private void assertBrokerExists(
+//                         ProgramManagerId programManagerId,
+//                         BrokerId brokerId) {
+//                 boolean exists = personRepository.existsByProgramManagerIdAndPersonId(
+//                                 programManagerId.id(),
+//                                 brokerId.id());
+//                 this.assertElementExists(
+//                                 exists,
+//                                 DefinedErrorCodes.ErrorCodes.BROKER_ID_NOT_EXISTS.toString());
+//         }
+
+//         private Person fetchBrokerDetails(
+//                         ProgramManagerId programManagerId,
+//                         BrokerId brokerId) {
+//                 return personRepository.getPersonByPersonIDAndProgramManagerId(
+//                                 brokerId.id(),
+//                                 programManagerId.id());
+//         }
+
+//         private void assertGroupAllowsPersonRegistration(Person broker) {
+//                 Boolean isGroupPermissionExists = groupPermissionRepository.isPermissionExists(
+//                                 broker.programManagerId().id(),
+//                                 broker.groupId().id());
+
+//                 assertElementExists(
+//                                 isGroupPermissionExists,
+//                                 DefinedErrorCodes.ErrorCodes.GROUP_PERMISSION_NOT_EXISTS.toString());
+
+//                 GroupPermission groupPermission = groupPermissionRepository.findByProgramManagerIdAndGroupId(
+//                                 broker.programManagerId().id(),
+//                                 broker.groupId().id());
+
+//                 this.assertArgumentTrue(
+//                                 groupPermission.isPersonRegistrationAllowed(),
+//                                 DefinedErrorCodes.ErrorCodes.PERSON_REGISTRATION_NOT_ALLOWED_IN_THIS_GROUP.toString());
+//         }
+
+//         private void assertPersonHasPermissionToRegister(Person broker) {
+
+//                 Boolean isPersonPermissionExists = personPermissionRepository.isPermissionExists(
+//                                 broker.programManagerId().id(),
+//                                 broker.groupId().id(),
+//                                 broker.personID().id());
+
+//                 assertElementExists(
+//                                 isPersonPermissionExists,
+//                                 DefinedErrorCodes.ErrorCodes.PERSON_PERMISSION_NOT_EXISTS.toString());
+
+//                 PersonPermission personPermission = personPermissionRepository
+//                                 .findByProgramManagerIdAndGroupIdAndPersonId(
+//                                                 broker.programManagerId().id(),
+//                                                 broker.groupId().id(),
+//                                                 broker.personID().id());
+
+//                 this.assertArgumentTrue(
+//                                 personPermission.isPersonRegisterAllowed(),
+//                                 DefinedErrorCodes.ErrorCodes.PERSON_REGISTRATION_NOT_ALLOWED_IN_THIS_BROKER_ID
+//                                                 .toString());
+//         }
+
+//         public PersonProfileUpdatedEvent updatePersonProfile(
+//                         Person person,
+//                         String firstName,
+//                         String lastName,
+//                         String email,
+//                         String street,
+//                         String city,
+//                         String state,
+//                         String postal,
+//                         String country,
+//                         String mobile,
+//                         String mobileCode,
+//                         String accountNo,
+//                         String ifsc) {
+
+//                 FullName updatedFullName = determineUpdatedFullName(person, firstName, lastName);
+
+//                 EmailAddress updatedEmail = determineUpdatedEmailAddress(person, email);
+
+//                 PostalAddress updatedPostal = determineUpdatedPostalAddress(
+//                                 person, street, city, state, postal, country);
+
+//                 MobileNumber updatedMobile = determineUpdatedMobileNumber(
+//                                 person, mobile, mobileCode);
+
+//                 validateMobileNumberUniquenessIfChanged(
+//                                 person, updatedMobile, mobile);
+
+//                 ContactInformation updatedContactInformation = new ContactInformation(
+//                                 updatedEmail,
+//                                 updatedPostal,
+//                                 updatedMobile);
+
+//                 Account updatedSettlementAccount = determineUpdatedSettlementAccount(
+//                                 person, accountNo, ifsc);
+
+//                 return person.changeProfile(
+//                                 updatedFullName,
+//                                 updatedContactInformation,
+//                                 updatedSettlementAccount);
+//         }
+
+//         private FullName determineUpdatedFullName(
+//                         Person person,
+//                         String firstName,
+//                         String lastName) {
+
+//                 return new FullName(
+//                                 isProvided(firstName)
+//                                                 ? firstName
+//                                                 : person.name().firstName(),
+//                                 isProvided(lastName)
+//                                                 ? lastName
+//                                                 : person.name().lastName());
+//         }
+
+//         private EmailAddress determineUpdatedEmailAddress(
+//                         Person person,
+//                         String email) {
+
+//                 return isProvided(email)
+//                                 ? new EmailAddress(email)
+//                                 : person.contactInformation().emailAddress();
+//         }
+
+//         private PostalAddress determineUpdatedPostalAddress(
+//                         Person person,
+//                         String street,
+//                         String city,
+//                         String state,
+//                         String postal,
+//                         String country) {
+
+//                 PostalAddress current = person.contactInformation().postalAddress();
+
+//                 if (!isProvided(street)
+//                                 && !isProvided(city)
+//                                 && !isProvided(state)
+//                                 && !isProvided(postal)
+//                                 && !isProvided(country)) {
+//                         return current;
+//                 }
+
+//                 return new PostalAddress(
+//                                 isProvided(street) ? street : current.streetAddress(),
+//                                 isProvided(city) ? city : current.city(),
+//                                 isProvided(state) ? state : current.stateProvince(),
+//                                 isProvided(postal) ? postal : current.postalCode(),
+//                                 isProvided(country) ? country : current.countryCode());
+//         }
+
+//         private MobileNumber determineUpdatedMobileNumber(
+//                         Person person,
+//                         String mobile,
+//                         String mobileCode) {
+
+//                 MobileNumber current = person.contactInformation().mobileNumber();
+
+//                 if (!isProvided(mobile) && !isProvided(mobileCode)) {
+//                         return current;
+//                 }
+
+//                 return new MobileNumber(
+//                                 isProvided(mobile)
+//                                                 ? mobile
+//                                                 : current.number(),
+//                                 isProvided(mobileCode)
+//                                                 ? mobileCode
+//                                                 : current.countryCode());
+//         }
+
+//         private void validateMobileNumberUniquenessIfChanged(
+//                         Person person,
+//                         MobileNumber updatedMobile,
+//                         String incomingMobile) {
+
+//                 if (!isProvided(incomingMobile)) {
+//                         return;
+//                 }
+
+//                 boolean exists = personRepository
+//                                 .existsBymobileNumberAndProgramManagerId(
+//                                                 updatedMobile,
+//                                                 person.programManagerId());
+                                                
+//                 this.assertStateFalse(
+//                                 exists,
+//                                 DefinedErrorCodes.ErrorCodes.PERSON_MOBILE_NUMBER_ALREADY_EXISTS.toString());
+//         }
+
+//         private Account determineUpdatedSettlementAccount(
+//                         Person person,
+//                         String accountNo,
+//                         String ifsc) {
+
+//                 return new Account(
+//                                 isProvided(accountNo)
+//                                                 ? accountNo
+//                                                 : person.settlementAccount().accountNumber(),
+//                                 isProvided(ifsc)
+//                                                 ? ifsc
+//                                                 : person.settlementAccount().ifscCode());
+//         }
+
+//         private boolean isProvided(String value) {
+//                 return value != null && !value.trim().isEmpty();
+//         }
+
+// }

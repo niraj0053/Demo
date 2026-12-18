@@ -1,0 +1,9 @@
+{
+  "qos/ratelimit/router": {
+    "client_max_rate": 5,
+    "client_capacity": 5,
+    "every": "1m",
+    "strategy": "header",
+    "key": "X-Original-Forwarded-For"
+  }
+}

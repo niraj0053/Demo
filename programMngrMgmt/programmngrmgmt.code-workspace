@@ -1,0 +1,18 @@
+{
+	"folders": [
+		{
+			"path": "."
+		},
+		{
+			"path": "../common"
+		}
+	],
+	"settings": {
+		"java.compile.nullAnalysis.mode": "automatic",
+		"github.copilot.chat.codeGeneration.instructions": [],
+		"chat.instructionsFilesLocations": {
+			"../.copilot/instructions": true,
+			".github/instructions": false
+		}
+	}
+}

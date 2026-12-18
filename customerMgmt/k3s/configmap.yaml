@@ -1,0 +1,25 @@
+# Non-secret settings, taken from the repo .env (customermgmt_* and shared variables).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: customermgmt-config
+  labels:
+    app.kubernetes.io/name: customermgmt-service
+data:
+  APM_ENABLED: "true"
+  APM_SERVER_URL: http://apm-server:8200
+  APM_ENV: dev
+  DB_URL: jdbc:postgresql://db.iwallet-infra.svc.cluster.local:5432/customerMgmt?useSSL=true
+  METRICS_ENABLED: "true"
+  BEAN_ENABLED: "true"
+  KAFKA_SERVER: broker.iwallet-infra.svc.cluster.local:9092
+  LISTEN_PORT: "8080"
+  NOTIFICATION_SINK: db
+  KAFKA_CONSUMER_CONCURRENCY: "10"
+  KAFKA_LOG_LEVEL: WARN
+  LOGGING_FUNCTION_TRACE: "false"
+  LOGGING_FUNCTION_ARG_TRACE: "false"
+  iWALLET_VERSION: overridden-by-overlay
+  # Not in .env: the images set no JVM flags, so the heap defaulted to 25% of RAM. Raised so the
+  # container memory limit is used sensibly.
+  JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=70

@@ -1,0 +1,12 @@
+# Reference only: the four services migrated to K3s in phase 1 (original compose files, unmodified).
+# The Kubernetes implementation is in ./iwallet-k8s.
+include:
+  - ./customerMgmt/docker-compose.yml
+  - ./programMngrMgmt/docker-compose.yml
+  - ./apigateway/docker-compose.yml
+  - ./infrastructure/db/docker-compose.yml
+
+networks:
+  default:
+    name: iwallet_network
+    external: true

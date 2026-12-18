@@ -1,0 +1,31 @@
+services:
+  customermgmt-service:
+    image: ${DOCKER_REGISTRY}ewallet/customermgmt:${iWALLET_VERSION:?err}
+    container_name: customermgmt
+
+    volumes:
+      - ../houseKeeping/containerlog/customerMgmt:/app/logs
+    environment:
+      - APM_ENABLED=${APM_ENABLED:?err}
+      - APM_SERVER_URL=${APM_SERVER_URL:?err}
+      - APM_ENV=${APM_ENV:?err}
+      - DB_URL=${customermgmt_db_url:?err}
+      - DB_USER=${customermgmt_db_user:?err}
+      - DB_PASSWORD=${customermgmt_db_password:?err}
+      - METRICS_ENABLED=${customermgmt_metrics_enabled:?err}
+      - BEAN_ENABLED=${customermgmt_bean_enabled:?err}
+      - KAFKA_SERVER=${kafka_server:?err}
+      - LISTEN_PORT=${customermgmt_listen_port:?err}
+      - NOTIFICATION_SINK=${notification_sink:?err}
+      - KAFKA_CONSUMER_CONCURRENCY=${customermgmt_kafka_consumer_concurrency:?err}
+      - KAFKA_LOG_LEVEL=${customermgmt_kafka_log_level:?err}
+      - LOGGING_FUNCTION_TRACE=${customermgmt_logging_function_trace:?err}
+      - LOGGING_FUNCTION_ARG_TRACE=${customermgmt_logging_function_arg_trace:?err}
+      - iWALLET_VERSION=${iWALLET_VERSION:?err}
+    ports:
+      - 8081:8080
+    depends_on:
+      - eventlogging-service
+      - programmngr-service
+      - broker
+      - db

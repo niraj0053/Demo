@@ -1,0 +1,1612 @@
+{
+  "$schema": "https://www.krakend.io/schema/v3.json",
+  "version": 3,
+  "name": "customermgmt-service",
+  "timeout": "30000ms",
+  "cache_ttl": "300s",
+  "output_encoding": "json",
+  "echo_endpoint": true,
+  "tls": {
+    "public_key": "/etc/krakend/certificates/cert.pem",
+    "private_key": "/etc/krakend/certificates/private_key.pem",
+    "max_version": "TLS13",
+    "min_version": "TLS12"
+  },
+  "endpoints": [
+    {
+      "endpoint": "customermgmt/person/activate",
+      "method": "PUT",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "customermgmt/person/activate",
+          "encoding": "no-op",
+          "host": [
+            "http://customermgmt-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/customermgmt/person/customFields",
+      "method": "PUT",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/customermgmt/person/customFields",
+          "encoding": "no-op",
+          "host": [
+            "http://customermgmt-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/customermgmt/person/contactInformation",
+      "method": "PUT",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/customermgmt/person/contactInformation",
+          "encoding": "no-op",
+          "host": [
+            "http://customermgmt-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/customermgmt/person/block",
+      "method": "PUT",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "customermgmt/person/block",
+          "encoding": "no-op",
+          "host": [
+            "http://customermgmt-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/customermgmt/person/suspend",
+      "method": "PUT",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "customermgmt/person/suspend",
+          "encoding": "no-op",
+          "host": [
+            "http://customermgmt-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "customermgmt/customField/programManager/",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "customermgmt/customField/programManager/",
+          "encoding": "no-op",
+          "host": [
+            "http://customermgmt-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "customermgmt/customField/",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "customermgmt/customField/",
+          "encoding": "no-op",
+          "host": [
+            "http://customermgmt-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "customermgmt/person/",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "customermgmt/person/",
+          "encoding": "no-op",
+          "host": [
+            "http://customermgmt-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "customermgmt/person/",
+      "method": "GET",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true,
+          "leeway": "5s"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "input_query_strings": [
+        "mobileNumber",
+        "personId"
+      ],
+      "backend": [
+        {
+          "url_pattern": "customermgmt/person/",
+          "encoding": "no-op",
+          "host": [
+            "http://customermgmt-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/customermgmt/person/settlementAccount",
+      "method": "PUT",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/customermgmt/person/settlementAccount",
+          "encoding": "no-op",
+          "host": [
+            "http://customermgmt-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/customermgmt/person/fullName",
+      "method": "PUT",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/customermgmt/person/fullName",
+          "encoding": "no-op",
+          "host": [
+            "http://customermgmt-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/customermgmt/person/emailAddress",
+      "method": "PUT",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/customermgmt/person/emailAddress",
+          "encoding": "no-op",
+          "host": [
+            "http://customermgmt-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/customermgmt/person/mobileNumber",
+      "method": "PUT",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/customermgmt/person/mobileNumber",
+          "encoding": "no-op",
+          "host": [
+            "http://customermgmt-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/customermgmt/person/address",
+      "method": "PUT",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/customermgmt/person/address",
+          "encoding": "no-op",
+          "host": [
+            "http://customermgmt-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/customermgmt/person/group",
+      "method": "PUT",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/customermgmt/person/group",
+          "encoding": "no-op",
+          "host": [
+            "http://customermgmt-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/customermgmt/merchant/",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/customermgmt/merchant/",
+          "encoding": "no-op",
+          "host": [
+            "http://customermgmt-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/customermgmt/merchant/settlementAccount",
+      "method": "PUT",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/customermgmt/merchant/settlementAccount",
+          "encoding": "no-op",
+          "host": [
+            "http://customermgmt-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/customermgmt/merchant/fullName",
+      "method": "PUT",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/customermgmt/merchant/fullName",
+          "encoding": "no-op",
+          "host": [
+            "http://customermgmt-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/customermgmt/merchant/emailAddress",
+      "method": "PUT",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/customermgmt/merchant/emailAddress",
+          "encoding": "no-op",
+          "host": [
+            "http://customermgmt-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/customermgmt/merchant/address",
+      "method": "PUT",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/customermgmt/merchant/emailAddress",
+          "encoding": "no-op",
+          "host": [
+            "http://customermgmt-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/customermgmt/kyc/performMinimalKyc",
+      "method": "PUT",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/customermgmt/kyc/performMinimalKyc",
+          "encoding": "no-op",
+          "host": [
+            "http://customermgmt-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/customermgmt/kyc/performFullKyc",
+      "method": "PUT",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/customermgmt/kyc/performFullKyc",
+          "encoding": "no-op",
+          "host": [
+            "http://customermgmt-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/customermgmt/person/mobileNumber",
+      "method": "GET",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "input_query_strings": [
+        "personId"
+      ],
+      "backend": [
+        {
+          "url_pattern": "/customermgmt/person/mobileNumber",
+          "encoding": "no-op",
+          "host": [
+            "http://customermgmt-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/customermgmt/merchant/mobileNumber",
+      "method": "GET",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "input_query_strings": [
+        "merchantId"
+      ],
+      "backend": [
+        {
+          "url_pattern": "/customermgmt/merchant/mobileNumber",
+          "encoding": "no-op",
+          "host": [
+            "http://customermgmt-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/customermgmt/group/",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/customermgmt/group/",
+          "encoding": "no-op",
+          "host": [
+            "http://customermgmt-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/customermgmt/domainConfiguration/",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/customermgmt/domainConfiguration/",
+          "encoding": "no-op",
+          "host": [
+            "http://customermgmt-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/customermgmt/domainConfiguration/",
+      "method": "PUT",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/customermgmt/domainConfiguration/",
+          "encoding": "no-op",
+          "host": [
+            "http://customermgmt-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/customermgmt/programMngrDomainConfiguration/",
+      "method": "PUT",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/customermgmt/programMngrDomainConfiguration/",
+          "encoding": "no-op",
+          "host": [
+            "http://customermgmt-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/customermgmt/domainConfiguration/group/kyc",
+      "method": "PUT",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/customermgmt/domainConfiguration/group/kyc",
+          "encoding": "no-op",
+          "host": [
+            "http://customermgmt-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/customermgmt/domainConfiguration/group/personBrokerIdDisable",
+      "method": "PUT",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/customermgmt/domainConfiguration/group/personBrokerIdDisable",
+          "encoding": "no-op",
+          "host": [
+            "http://customermgmt-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/customermgmt/domainConfiguration/group/personBrokerIdEnable",
+      "method": "PUT",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/customermgmt/domainConfiguration/group/personBrokerIdEnable",
+          "encoding": "no-op",
+          "host": [
+            "http://customermgmt-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/customermgmt/permission/group/addPersonRegister",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/customermgmt/permission/group/addPersonRegister",
+          "encoding": "no-op",
+          "host": [
+            "http://customermgmt-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/customermgmt/permission/group/personRegisterDisable",
+      "method": "PUT",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/customermgmt/permission/group/personRegisterDisable",
+          "encoding": "no-op",
+          "host": [
+            "http://customermgmt-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/customermgmt/permission/group/personRegisterEnable",
+      "method": "PUT",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/customermgmt/permission/group/personRegisterEnable",
+          "encoding": "no-op",
+          "host": [
+            "http://customermgmt-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/customermgmt/permission/person/addPersonRegister",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/customermgmt/permission/person/addPersonRegister",
+          "encoding": "no-op",
+          "host": [
+            "http://customermgmt-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/customermgmt/permission/person/personRegisterDisable",
+      "method": "PUT",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/customermgmt/permission/person/personRegisterDisable",
+          "encoding": "no-op",
+          "host": [
+            "http://customermgmt-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/customermgmt/permission/person/personRegisterEnable",
+      "method": "PUT",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/customermgmt/permission/person/personRegisterEnable",
+          "encoding": "no-op",
+          "host": [
+            "http://customermgmt-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/customermgmt/domainConfifuration/",
+      "method": "GET",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/customermgmt/domainConfifuration/",
+          "encoding": "no-op",
+          "host": [
+            "http://customermgmt-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/customermgmt/person/customField/value",
+      "method": "PUT",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/customermgmt/person/customField/value",
+          "encoding": "no-op",
+          "host": [
+            "http://customermgmt-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/customermgmt/bankDetails/",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/customermgmt/bankDetails/",
+          "encoding": "no-op",
+          "host": [
+            "http://customermgmt-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/customermgmt/bankDetails/primaryAccount",
+      "method": "PUT",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/customermgmt/bankDetails/primaryAccount",
+          "encoding": "no-op",
+          "host": [
+            "http://customermgmt-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/customermgmt/person/bulk-register",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/customermgmt/person/bulk-register",
+          "encoding": "no-op",
+          "host": [
+            "http://customermgmt-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/customermgmt/applicationException",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/customermgmt/applicationException",
+          "encoding": "no-op",
+          "host": [
+            "http://customermgmt-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/customermgmt/applicationException",
+      "method": "PUT",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/customermgmt/applicationException",
+          "encoding": "no-op",
+          "host": [
+            "http://customermgmt-service:8080"
+          ]
+        }
+      ]
+    }
+  ]
+}

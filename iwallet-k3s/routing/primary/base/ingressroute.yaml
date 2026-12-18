@@ -1,0 +1,17 @@
+# The main URL (https://127.0.0.1:8080, Traefik entrypoint "primary"): everything goes to the
+# weighted splitter. No environment header is added here, because one route serves both tracks.
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: api-gateway-primary
+  labels:
+    app.kubernetes.io/name: api-gateway
+spec:
+  entryPoints:
+    - primary
+  routes:
+    - match: PathPrefix(`/`)
+      kind: Rule
+      services:
+        - name: api-gateway-weighted
+          kind: TraefikService

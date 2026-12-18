@@ -1,0 +1,29 @@
+# CANARY track: the new version. It receives only the share of traffic set in routing/primary/.
+# Test it alone on https://127.0.0.1:8081 before giving it any real traffic.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: iwallet-canary
+resources:
+  - ../../base
+labels:
+  - pairs:
+      iwallet.io/track: canary
+    includeSelectors: false
+    includeTemplates: true
+# Release version of this track. Change only here when releasing.
+images:
+  - name: ewallet/customermgmt
+    newTag: hydrogen-v1.7.0
+  - name: ewallet/programmngr-mgmt
+    newTag: hydrogen-v1.7.0
+patches:
+  - target: {kind: ConfigMap, name: customermgmt-config}
+    patch: |-
+      - {op: replace, path: /data/iWALLET_VERSION, value: hydrogen-v1.7.0}
+  - target: {kind: ConfigMap, name: programmngr-config}
+    patch: |-
+      - {op: replace, path: /data/iWALLET_VERSION, value: hydrogen-v1.7.0}
+  - target: {kind: Middleware, name: environment-headers}
+    patch: |-
+      - {op: replace, path: /spec/headers/customResponseHeaders/X-Iwallet-Environment, value: CANARY}
+      - {op: replace, path: /spec/headers/customResponseHeaders/X-Iwallet-Release, value: hydrogen-v1.7.0}

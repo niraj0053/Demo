@@ -1,0 +1,23 @@
+package com.integra.customermgmt.application.Exception.command;
+
+import com.integra.common.domain.model.Command;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+
+public class ChangeApplicationExceptionCommand extends Command {
+
+	@Schema(example = "ibkart_001")
+	public String definedErrorCode;
+
+	@Schema(example = "400")
+	public int httpStatusCode;
+
+	@Schema(example = "001")
+	public String errorCode;
+
+	@Schema(example = "Bad Request")
+	public String errorMessage;
+
+	@Schema(example = "Please send the full data")
+	public String debugMessage;
+}

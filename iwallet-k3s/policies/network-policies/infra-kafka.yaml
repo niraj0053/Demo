@@ -1,0 +1,22 @@
+# Kafka: reachable from stable and canary on 9092, and from its own namespace (the broker talks to
+# itself through its Service name).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-kafka-from-applications
+  namespace: iwallet-infra
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: broker
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchExpressions:
+              - key: kubernetes.io/metadata.name
+                operator: In
+                values: [iwallet-stable, iwallet-canary, iwallet-infra]
+      ports:
+        - protocol: TCP
+          port: 9092

@@ -1,0 +1,74 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: programmngr-service
+  labels:
+    app.kubernetes.io/name: programmngr-service
+    app.kubernetes.io/part-of: iwallet
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: programmngr-service
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: programmngr-service
+        app.kubernetes.io/part-of: iwallet
+    spec:
+      terminationGracePeriodSeconds: 60
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      containers:
+        - name: programmngr
+          image: ewallet/programmngr-mgmt
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: programmngr-config
+            - secretRef:
+                name: programmngr-db-credentials
+          volumeMounts:
+            - name: logs
+              mountPath: /app/logs
+          # The application exposes no HTTP health endpoint (actuator exposes only
+          # metrics,beans), so probes check that the server socket is accepting connections.
+          startupProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 3
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 6
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sleep", "10"]   # let endpoint removal propagate before SIGTERM
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 250m
+              memory: 768Mi
+            limits:
+              memory: 1536Mi
+      volumes:
+        - name: logs
+          emptyDir: {}

@@ -1,0 +1,12 @@
+# DEMO-ONLY environment indicator. Adds response headers at the Traefik layer so it is obvious
+# which environment answered. No application code is changed. The values are static labels set
+# in the overlays; the real application version is the iWALLET_VERSION / image tag.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: environment-headers
+spec:
+  headers:
+    customResponseHeaders:
+      X-Iwallet-Environment: overridden-by-overlay
+      X-Iwallet-Release: overridden-by-overlay

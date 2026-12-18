@@ -1,0 +1,8 @@
+# The gateway certificate is a wildcard for a different domain than the in-cluster Service name,
+# so Traefik cannot verify it. Traffic stays inside the cluster.
+apiVersion: traefik.io/v1alpha1
+kind: ServersTransport
+metadata:
+  name: api-gateway
+spec:
+  insecureSkipVerify: true

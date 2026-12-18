@@ -1,0 +1,7 @@
+bank-service:
+  host: http://172.17.0.1:7000 # <-- Change this if your bank service runs elsewhere
+  bank-endpoint: /bank-details
+
+cso-service:
+  host: http://cso-service:8090
+  user-register-endpoint: /cso/user/register

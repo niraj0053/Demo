@@ -1,0 +1,25 @@
+services:
+  api-gateway:
+   # image: devopsfaith/krakend
+    image: krakend:2.10.2
+    container_name: api-gateway
+    volumes:
+      - ./certificates/:/etc/krakend/certificates
+      - ./krakend.json:/etc/krakend/krakend.json
+      - ../houseKeeping/containerlog/apigateway:/logs
+    ports:
+      - 8080:8080
+
+
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - krakend run -d -c /etc/krakend/krakend.json 2>&1 | tee -a /logs/apigateway.log
+
+    user: root
+    logging:
+      driver: gelf
+      options:
+        gelf-address: "udp://localhost:12201" # Logstash UDP input port
+        tag: "api-gateway"
+        #  max-size: "5m"
+        #  max-file: "10"

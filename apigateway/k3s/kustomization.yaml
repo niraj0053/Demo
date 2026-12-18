@@ -1,0 +1,18 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - service.yaml
+  - serverstransport.yaml
+  - middleware.yaml
+  - deployment.yaml
+configMapGenerator:
+  - name: api-gateway-config
+    files:
+      - krakend.json=config/krakend.json
+secretGenerator:
+  - name: api-gateway-tls
+    files:
+      - cert.pem=certificates/cert.pem
+      - private_key.pem=certificates/private_key.pem   # git-ignored
+generatorOptions:
+  disableNameSuffixHash: true

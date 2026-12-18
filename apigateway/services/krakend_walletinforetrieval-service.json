@@ -1,0 +1,3041 @@
+{
+  "$schema": "https://www.krakend.io/schema/v3.json",
+  "version": 3,
+  "name": "walletinforetrieval-service",
+  "timeout": "30000ms",
+  "cache_ttl": "300s",
+  "output_encoding": "json",
+  "echo_endpoint": true,
+  "tls": {
+    "public_key": "/etc/krakend/certificates/cert.pem",
+    "private_key": "/etc/krakend/certificates/private_key.pem",
+    "max_version": "TLS13",
+    "min_version": "TLS12"
+  },
+  "endpoints": [
+    {
+      "endpoint": "/walletInfoRetrieval/customerMgmt/personInfo/",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/customerMgmt/personInfo/",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/eventStore/walletTransfer/recentPaymentsByPersonId",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/eventStore/walletTransfer/recentPaymentsByPersonId",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/customerMgmtService/getCountOfRegisteredPersons",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/customerMgmtService/getCountOfRegisteredPersons",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/customerMgmt/personInfo/metaInfo/",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/customerMgmt/personInfo/metaInfo/",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/eventStore/CBDCWalletTransfer/findEventByTransactionId",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/eventStore/CBDCWalletTransfer/findEventByTransactionId",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/eventStore/CBDCWalletTransfer/findEventByCorrelationId",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/eventStore/CBDCWalletTransfer/findEventByCorrelationId",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/customerMgmt/personInfo/contactInfo/",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/customerMgmt/personInfo/contactInfo/",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/customerMgmt/personInfo/personalInfo/",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/customerMgmt/personInfo/personalInfo/",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/walletMgmt/walletInfo/",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/walletMgmt/walletInfo/",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/walletTransfers/",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/walletTransfers/",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/walletTransfers/mobileNumber/",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/walletTransfers/mobileNumber/",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/walletMgmt/walletInfo/personId/",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ]
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/walletMgmt/walletInfo/personId/",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/customerMgmt/personInfo/personId/",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/customerMgmt/personInfo/personId/",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/customerMgmt/personInfo/personId/contactInfo/",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/customerMgmt/personInfo/personId/contactInfo/",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/customerMgmt/personInfo/personId/metaInfo/",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/customerMgmt/personInfo/personId/metaInfo/",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/customerMgmt/personInfo/personId/personalInfo/",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/customerMgmt/personInfo/personId/personalInfo/",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/walletTransferService/transferTypes",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/walletTransferService/transferTypes",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/walletTransferService/systemAccounts",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/walletTransferService/systemAccounts",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/walletTransferService/wallet/walletBalance",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/walletTransferService/wallet/walletBalance",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/walletMgmtService/tags",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/walletMgmtService/tags",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/customerMgmtService/groups",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/customerMgmtService/groups",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/eventStore/walletTransfer/paymentExistsByPersonId",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/eventStore/walletTransfer/paymentExistsByPersonId",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/eventStore/walletTransfer/payment",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/eventStore/walletTransfer/payment",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/eventStore/walletTransfer/paymentExistsByMobileNumber",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/eventStore/walletTransfer/paymentExistsByMobileNumber",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/eventStore/walletTransfer/paymentExistsByCustomField",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/eventStore/walletTransfer/paymentExistsByCustomField",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/customerMgmtService/personExistsByPersonId",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/customerMgmtService/personExistsByPersonId",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/customerMgmtService/personExistsByMobileNumber",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/customerMgmtService/personExistsByMobileNumber",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/customerMgmtService/personExistsByCustomField",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/customerMgmtService/personExistsByCustomField",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/customerMgmtService/personExistsByCifNumber",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/customerMgmtService/personExistsByCifNumber",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/customerMgmtService/getPersonDetailsByPersonId",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/customerMgmtService/getPersonDetailsByPersonId",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/customerMgmtService/getPersonDetailsByMobileNumber",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/customerMgmtService/getPersonDetailsByMobileNumber",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/customerMgmtService/getPersonDetailsByCustomField",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/customerMgmtService/getPersonDetailsByCustomField",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/customerMgmtService/getPersonDetailsByCIFNumber",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/customerMgmtService/getPersonDetailsByCIFNumber",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/customerMgmtService/getPersonDetailsByWalletId",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/customerMgmtService/getPersonDetailsByWalletId",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/customerMgmtService/getPersonDetailsByBrokerId",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/customerMgmtService/getPersonDetailsByBrokerId",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/eventStore/walletTransfer/paymentsByPersonId",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/eventStore/walletTransfer/paymentsByPersonId",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/eventStore/walletTransfer/paymentsByMobileNumber",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/eventStore/walletTransfer/paymentsByMobileNumber",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/eventStore/walletTransfer/paymentsByCustomField",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/eventStore/walletTransfer/paymentsByCustomField",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/eventStore/customerMgmtService/getPersonInfoByCustomFieldAndDateRange",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/eventStore/customerMgmtService/getPersonInfoByCustomFieldAndDateRange",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/customerMgmtService/getPersonIdsByProgramManagerId",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/customerMgmtService/getPersonIdsByProgramManagerId",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/eventStore/walletTransfer/getPaymentDoneByWalletIdAndTransferTypeId",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/eventStore/walletTransfer/getPaymentDoneByWalletIdAndTransferTypeId",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/eventStore/walletTransferService/event",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/eventStore/walletTransferService/event",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/eventStore/walletTransfer/payment/event",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/eventStore/walletTransfer/payment/event",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/eventStore/walletMgmtService/event",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/eventStore/walletMgmtService/event",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/eventStore/walletComplianceService/event",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/eventStore/walletComplianceService/event",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/eventStore/walletBankingService/event",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/eventStore/walletBankingService/event",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/eventStore/programMngrMgmtService/event",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/eventStore/programMngrMgmtService/event",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/eventStore/iamService/event",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/eventStore/iamService/event",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/eventStore/customerMgmtService/event",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/eventStore/customerMgmtService/event",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/walletMgmtService/getWalletDetailsByCifNumber",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/walletMgmtService/getWalletDetailsByCifNumber",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/walletMgmtService/getWalletDetailsByMobileNumber",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/walletMgmtService/getWalletDetailsByMobileNumber",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/walletTransferService/regularWallet/exists",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/walletTransferService/regularWallet/exists",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/walletTransferService/transfer/pendingAuthorization",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/walletTransferService/transfer/pendingAuthorization",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/eventStore/exception/event",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/eventStore/exception/event",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/programManagerMgmt/programManagers/",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/programManagerMgmt/programManagers/",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/cbdc/walletTransfer/wallet/isExist",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/cbdc/walletTransfer/wallet/isExist",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/eventStore/cbdc/walletTransfer/recentPaymentsByWalletId",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/eventStore/cbdc/walletTransfer/recentPaymentsByWalletId",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/cbdc/walletMgmtService/walletDetailsByPersonId",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/cbdc/walletMgmtService/walletDetailsByPersonId",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/cbdc/walletMgmtService/walletDetailsByMobileNumber",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/cbdc/walletMgmtService/walletDetailsByMobileNumber",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/cbdc/walletMgmtService/walletDetailsByCifNumber",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/cbdc/walletMgmtService/walletDetailsByCifNumber",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/walletMgmtService/getWalletCountByProgramManagerId",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/walletMgmtService/getWalletCountByProgramManagerId",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/eventStore/walletTransferService/pendingBalance",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/eventStore/walletTransferService/pendingBalance",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/walletMgmtService/getWalletDetailsByPersonId",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/walletMgmtService/getWalletDetailsByPersonId",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/walletTransferService/transfer/authorized",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/walletTransferService/transfer/authorized",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfo/version",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfo/version",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/customerMgmtService/customFields",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/customerMgmtService/customFields",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/customerMgmtService/getPersonDetailsByProgramManagerIdAndGroupId",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/customerMgmtService/getPersonDetailsByProgramManagerIdAndGroupId",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/eventStore/walletTransfer/recentPaymentByCustomFields",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/eventStore/walletTransfer/recentPaymentByCustomFields",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/eventStore/walletTransfer/recentPaymentByMobileNo",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/eventStore/walletTransfer/recentPaymentByMobileNo",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/eventStore/walletTransfer/recentPaymentByWalletId",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/eventStore/walletTransfer/recentPaymentByWalletId",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/eventStore/walletUpdatedTransfer/recentPaymentByCustomFields",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/eventStore/walletUpdatedTransfer/recentPaymentByCustomFields",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/eventStore/walletUpdatedTransfer/recentPaymentByMobileNo",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/eventStore/walletUpdatedTransfer/recentPaymentByMobileNo",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/eventStore/walletUpdatedTransfer/recentPaymentByWalletId",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/eventStore/walletUpdatedTransfer/recentPaymentByWalletId",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/eventStore/walletUpdatedTransfer/recentPaymentsByPersonId",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/eventStore/walletUpdatedTransfer/recentPaymentsByPersonId",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/walletMgmtService/getTagsByProgramManagerIdAndGroupId",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/walletMgmtService/getTagsByProgramManagerIdAndGroupId",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/walletMgmtService/getWalletCountByProgramManagerIdAndTagId",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/walletMgmtService/getWalletCountByProgramManagerIdAndTagId",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/walletMgmtService/getWalletIdsByProgramManagerIdAndTagId",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/walletMgmtService/getWalletIdsByProgramManagerIdAndTagId",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/walletTransferService/customFields",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/walletTransferService/customFields",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/walletTransferService/transferType/exists",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/walletTransferService/transferType/exists",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/walletTransferService/transferType/details",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/walletTransferService/transferType/details",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/walletTransferService/transfer/authorized/v1",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/walletTransferService/transfer/authorized/v1",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/walletTransferService/transfer/pending/authorization/v1",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/walletTransferService/transfer/pending/authorization/v1",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/eventStore/walletUpdatedTransfer/pendingAuthorizationPaymentsByPersonId",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/eventStore/walletUpdatedTransfer/pendingAuthorizationPaymentsByPersonId",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/walletInfoRetrieval/eventStore/walletUpdatedTransfer/authorizedPaymentsByPersonId",
+      "method": "POST",
+      "output_encoding": "no-op",
+      "input_headers": [
+        "*"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "RS256",
+          "jwk_url": "http://keycloak:8080/realms/ewallet/protocol/openid-connect/certs",
+          "disable_jwk_security": true
+        },
+        "validation/cel": [
+          {
+            "check_expr": "req_headers['X-Geolocation-Latitude'].size() > 0 && req_headers['X-Geolocation-Longitude'].size() > 0 && req_headers['X-Client-Id'].size() > 0"
+          }
+        ],
+        "qos/ratelimit/router": {
+          "client_max_rate": 100,
+          "client_capacity": 100,
+          "every": "1m",
+          "strategy": "header",
+          "key": "X-Original-Forwarded-For"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/walletInfoRetrieval/eventStore/walletUpdatedTransfer/authorizedPaymentsByPersonId",
+          "encoding": "no-op",
+          "host": [
+            "http://walletinforetrieval-service:8080"
+          ]
+        }
+      ]
+    }
+  ]
+}

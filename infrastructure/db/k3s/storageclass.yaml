@@ -1,0 +1,10 @@
+# local-path StorageClass whose volumes are RETAINED when the PVC is deleted.
+# The cluster default (local-path) uses reclaimPolicy Delete, which would destroy
+# database data if the PVC were removed.
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: local-path-retain
+provisioner: rancher.io/local-path
+reclaimPolicy: Retain
+volumeBindingMode: WaitForFirstConsumer

@@ -1,0 +1,10 @@
+# Traffic split on the main URL: stable 20%, canary 80%.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../base
+patches:
+  - target: {kind: TraefikService, name: api-gateway-weighted}
+    patch: |-
+      - {op: replace, path: /spec/weighted/services/0/weight, value: 20}
+      - {op: replace, path: /spec/weighted/services/1/weight, value: 80}

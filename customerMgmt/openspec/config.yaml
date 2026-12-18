@@ -1,0 +1,31 @@
+schema: spec-driven
+
+# NOTE: the project's real workflow lives in openspec/schemas/customermgmt-ddd/schema.yaml,
+# NOT here. `schema:` above is only the fallback for changes that don't pin one.
+# Changes are created with an explicit pin:
+#
+#   openspec new change <name> --schema customermgmt-ddd
+#
+# which writes `schema: customermgmt-ddd` into the change's .openspec.yaml. Per-change
+# metadata beats this file (resolveSchemaForChange: --schema flag → .openspec.yaml
+# → config.yaml → 'spec-driven').
+#
+# All git/branch/session, DDD design-hierarchy, unit/integration-test, coverage,
+# docker-build and push/PR rules live in that schema, as artifact `instruction:`
+# blocks and the `apply.instruction`. Reason: `rules:` is keyed strictly by artifact
+# ID, so `rules.archive` was silently dead (it emitted "Unknown artifact ID in rules"
+# and was never injected), and the apply phase never reads `rules:` at all.
+
+# Project context, shown to AI when creating artifacts.
+context: |
+  Module: customerMgmt (customer, KYC person and merchant management) of the iWalletX platform.
+  Base package: com.integra.customermgmt (entry point com.integra.App).
+  Tech stack: Java 17, Spring Boot 3.1.2, JDBC (no JPA), PostgreSQL, Kafka, Lombok.
+  Architecture: DDD + hexagonal (application / domain / ports / infrastructure / config) + CQRS.
+  Conventional commits, scoped as `type(customerMgmt): ...`.
+  Test tiers (see pom.xml):
+    - unit: surefire, `mvn test`, no Docker; *IntegrationTest is excluded.
+    - integration: failsafe, `mvn verify`, Testcontainers (PostgreSQL, Toxiproxy, MockServer, Kafka);
+      only classes named *IntegrationTest run here.
+    - coverage: JaCoCo writes target/jacoco-unit.exec and target/jacoco-it.exec, merged into
+      target/site/jacoco-merged on post-integration-test.

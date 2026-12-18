@@ -1,0 +1,30 @@
+services:
+  programmngr-service:
+    image: ${DOCKER_REGISTRY}ewallet/programmngr-mgmt:${iWALLET_VERSION:?err}
+    container_name: programmngr-mgmt
+
+    volumes:
+      - ../houseKeeping/containerlog/programmngrMgmt:/app/logs
+    environment:
+      - APM_ENABLED=${APM_ENABLED:?err}
+      - APM_SERVER_URL=${APM_SERVER_URL:?err}
+      - APM_ENV=${APM_ENV:?err}
+      - DB_URL=${programmngrmgmt_db_url:?err}
+      - DB_USER=${programmngrmgmt_db_user:?err}
+      - DB_PASSWORD=${programmngrmgmt_db_password:?err}
+      - METRICS_ENABLED=${programmngrmgmt_metrics_enabled:?err}
+      - BEAN_ENABLED=${programmngrmgmt_bean_enabled:?err}
+      - KAFKA_SERVER=${kafka_server:?err}
+      - KAFKA_CONSUMER_CONCURRENCY=${programmngrmgmt_kafka_consumer_concurrency:?err}
+      - LISTEN_PORT=${programmngrmgmt_listen_port:?err}
+      - NOTIFICATION_SINK=${notification_sink:?err}
+      - LOGGING_FUNCTION_TRACE=${programmngrmgmt_logging_function_trace:?err}
+      - LOGGING_FUNCTION_ARG_TRACE=${programmngrmgmt_logging_function_arg_trace:?err}
+      - KAFKA_LOG_LEVEL=${programmngrmgmt_kafka_log_level:?err}
+      - iWALLET_VERSION=${iWALLET_VERSION:?err}
+    ports:
+      - 8085:8080
+    depends_on:
+      - eventlogging-service
+      - broker
+      - db

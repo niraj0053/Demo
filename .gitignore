@@ -1,0 +1,20 @@
+# Credentials and key material: never commit
+.env
+*-credentials.env
+*.pem
+
+# Build output
+**/target/
+
+# one-click script runtime files (pids, logs)
+iwallet-k3s/scripts/.run/
+
+# More key material and certificates: never commit
+*.jks
+*.crt
+*.key
+apigateway/certificates/
+apigateway/k3s/certificates/
+
+# Local tooling, not part of the project
+.github/modernize/

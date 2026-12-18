@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: iwallet-canary
+  labels:
+    iwallet.io/tier: application
+    iwallet.io/track: canary

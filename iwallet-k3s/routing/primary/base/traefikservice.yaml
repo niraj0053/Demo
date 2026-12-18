@@ -1,0 +1,22 @@
+# The traffic splitter. Each request to the main URL is sent to the stable gateway or the canary
+# gateway in proportion to these weights. The weights are replaced by the canary-NN folders.
+# Both entries live in this file, so the stable namespace owns the split.
+apiVersion: traefik.io/v1alpha1
+kind: TraefikService
+metadata:
+  name: api-gateway-weighted
+spec:
+  weighted:
+    services:
+      - name: api-gateway
+        namespace: iwallet-stable
+        port: https
+        scheme: https                 # KrakenD terminates TLS itself
+        serversTransport: api-gateway
+        weight: 100
+      - name: api-gateway
+        namespace: iwallet-canary
+        port: https
+        scheme: https
+        serversTransport: api-gateway
+        weight: 0

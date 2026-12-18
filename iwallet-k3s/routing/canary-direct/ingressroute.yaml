@@ -1,0 +1,23 @@
+# The test URL (https://127.0.0.1:8081, Traefik entrypoint "preview"): always the canary, never
+# the stable version. Use it to test the new release before it gets any real traffic. Responses
+# carry X-Iwallet-Environment: CANARY (Middleware from apigateway/k3s, values set in the overlay).
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: api-gateway-canary-direct
+  namespace: iwallet-canary
+  labels:
+    app.kubernetes.io/name: api-gateway
+spec:
+  entryPoints:
+    - preview
+  routes:
+    - match: PathPrefix(`/`)
+      kind: Rule
+      middlewares:
+        - name: environment-headers
+      services:
+        - name: api-gateway
+          port: https
+          scheme: https
+          serversTransport: api-gateway

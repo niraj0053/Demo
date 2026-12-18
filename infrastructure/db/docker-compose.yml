@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:15
+    hostname: db
+    container_name: db
+    # user: "${USER_ID}:${GROUP_ID}"
+    environment:
+      - POSTGRES_USER=${DB_USER:?err}
+      - POSTGRES_PASSWORD=${DB_PASSWORD:?err}
+      - PGDATA=/var/lib/postgresql/data/pgdata
+    volumes:
+      - ./db-scripts/init.db/:/docker-entrypoint-initdb.d
+      - ./pgdata:/var/lib/postgresql/data
+    ports:
+      - 5433:5432
