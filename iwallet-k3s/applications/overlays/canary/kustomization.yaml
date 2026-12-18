@@ -10,11 +10,14 @@ labels:
       iwallet.io/track: canary
     includeSelectors: false
     includeTemplates: true
-# Release version of this track. Change only here when releasing.
+# Release version of this track. Change only here when releasing (the CI pipeline,
+# ci/build-and-push.sh, edits these lines). Canary images come from the local registry.
 images:
   - name: ewallet/customermgmt
+    newName: localhost:5000/ewallet/customermgmt
     newTag: hydrogen-v1.7.0
   - name: ewallet/programmngr-mgmt
+    newName: localhost:5000/ewallet/programmngr-mgmt
     newTag: hydrogen-v1.7.0
 patches:
   - target: {kind: ConfigMap, name: customermgmt-config}

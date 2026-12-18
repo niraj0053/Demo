@@ -104,6 +104,19 @@ else
   ok "imported ${#missing[@]} image(s)"
 fi
 
+# Canary images come from the local registry (settings in ci/config.env).
+[ -f ci/config.env ] && . ci/config.env
+REGISTRY_NAME="${REGISTRY_NAME:-iwallet-registry}"; REGISTRY_PORT="${REGISTRY_PORT:-5000}"
+if kubectl kustomize iwallet-k3s/applications/overlays/canary 2>/dev/null | grep -q "image: localhost:${REGISTRY_PORT}/"; then
+  if ! curl -fs --max-time 3 "http://127.0.0.1:${REGISTRY_PORT}/v2/" >/dev/null; then
+    info "local registry is not answering on 127.0.0.1:${REGISTRY_PORT}, starting container ${REGISTRY_NAME}"
+    docker start "$REGISTRY_NAME" >/dev/null 2>&1 || die "registry container $REGISTRY_NAME is missing; run ci/setup.sh"
+    sleep 3
+    curl -fs --max-time 3 "http://127.0.0.1:${REGISTRY_PORT}/v2/" >/dev/null || die "local registry still not answering on 127.0.0.1:${REGISTRY_PORT}"
+  fi
+  ok "local registry is up (canary images are pulled from it)"
+fi
+
 # ---------------------------------------------------------------- 3. traefik
 step "3/9  Traefik settings (entrypoints, cross-namespace routing, access log)"
 traefik_ready() {
