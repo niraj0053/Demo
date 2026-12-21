@@ -6,8 +6,12 @@ adjustable share of the traffic on the main URL while the **stable** version kee
 Kubernetes resources and the Traefik bundled with K3s. Local only: `https://127.0.0.1:8080` (main,
 split by weight) and `https://127.0.0.1:8081` (test, always the canary).
 
-This replaces the earlier Blue-Green design. The old `iwallet-blue` and `iwallet-green` namespaces may
-still exist in the cluster until they are deleted (see "Cleanup of the old Blue-Green stacks").
+This replaced the earlier Blue-Green design; the old `iwallet-blue` and `iwallet-green` namespaces were deleted.
+
+**Releases are automated.** A commit on `main` is built by Jenkins, pushed to a local registry
+(`localhost:5000`) and deployed to whichever side has **0% of the traffic**: the canary normally, the
+stable namespace while the canary carries 100%. Jenkins never changes the traffic; you raise or lower it
+with `canary-N`. Details: [../ci/README.md](../ci/README.md), and "Releases" in the runbook (step 13).
 
 One-click: `bash iwallet-k3s/scripts/start.sh` brings everything up, `bash iwallet-k3s/scripts/stop.sh`
 stops it (data is kept); both are described at the top of the runbook.
@@ -45,8 +49,14 @@ Why this shape:
 - **Cross-namespace routing is switched on in Traefik** (`allowCrossNamespace`), because the splitter must
   point at a Service in another namespace. This loosens one isolation rule for the whole cluster.
 - **Port-forward targets Traefik, not an application pod,** so changing the split never restarts it.
-- **The test URL (8081) always reaches the canary** and adds the demo headers `X-Iwallet-Environment: CANARY`
-  and `X-Iwallet-Release` (Traefik middleware, no application code touched). The main URL adds no header,
+- **A new build goes to the idle side.** `ci/pipeline/pick-target.sh` reads the weights first (every pipeline step is its own script in `ci/pipeline/`): canary 0% means the
+  build goes to `iwallet-canary`; stable 0% (canary at 100%) means it goes to `iwallet-stable`, so the side
+  that serves users is never overwritten; any split in between makes the build fail on purpose.
+  Namespace names never change, so `iwallet-stable` can briefly hold the newest, not yet live, build.
+- **The test URL (8081) reaches the canary** unless the request carries `X-Iwallet-Target: stable`
+  (route `routing/stable-direct`), which reaches `iwallet-stable`. Both routes add the demo headers
+  `X-Iwallet-Environment` and `X-Iwallet-Release` (Traefik middleware, no application code touched); the first value is the
+  **namespace** (`STABLE` or `CANARY`), not the role. The main URL adds no header,
   because one route serves both tracks; the split is read from Traefik's JSON access log.
 
 ## Where the files are
@@ -71,6 +81,9 @@ Cross-cutting pieces stay here:
 | `routing/traefik-entrypoints.yaml` | Traefik entrypoints, cross-namespace routing, access log |
 | `routing/primary/base` + `canary-{0..100}` | main URL, weighted splitter |
 | `routing/canary-direct` | test URL, canary only |
+| `routing/stable-direct` | test URL for the stable namespace, only with header `X-Iwallet-Target: stable` |
+| `../ci/` | CI: `pipeline/` holds one script per step (`pick-target.sh`, `build-image.sh`, `push-image.sh`, `set-image-tag.sh`, `deploy.sh`, `wait-started.sh`, `next-steps.sh`; `build-and-push.sh` runs them in order), local registry (`registry/`), Jenkins container (`jenkins/`), `setup.sh`, `config.env` |
+| `../Jenkinsfile` | the Jenkins pipeline (polls `main`, builds changed services) |
 
 Original `docker-compose.yml` files are untouched copies.
 
@@ -100,6 +113,21 @@ Original `docker-compose.yml` files are untouched copies.
 | Gateway auth | unchanged: routes without a JWT return 401 (authentication left intact) |
 | Earlier results (measured under Blue-Green, not repeated for canary) | DB persistence across a `db-0` restart; one record readable through both environments; database and Kafka reachable only from the application namespaces |
 
+**CI/CD pipeline (measured on this machine, Jenkins 2.x in Docker, 18 Dec 2026):**
+
+| Check | Result |
+|---|---|
+| Pull from the local registry | A pod pulled the customermgmt image from `localhost:5000` in 200 ms, no K3s configuration and no sudo |
+| First Jenkins run (started by hand, `BUILD_ALL` not ticked) | `SUCCESS` but both stages skipped: a first run has no earlier commit to compare, so the changed-files check matches nothing |
+| Run with `BUILD_ALL` | Both services built, pushed (`hydrogen-v1.6.0-7e67a20`) and deployed to the canary in about 1.5 min; each logged `Started` about 20 s after rollout; test URL returned `X-Iwallet-Release: hydrogen-v1.6.0-7e67a20` |
+| Automatic trigger | A commit touching only `customerMgmt/` started a build by itself 95 s after the push (`Started by an SCM change`); `programmngr` was skipped; the canary customermgmt pod changed to `…-28f0f45`, programmngr stayed on `…-7e67a20` |
+| Idle-side rule (dry run) | 90/10 and 50/50: refused (exit 1); `canary-0`: target canary; `canary-100`: target stable; forced target honoured |
+| Real build with canary at 100% | Deployed to `iwallet-stable`; canary pods untouched; `curl -H 'X-Iwallet-Target: stable' …:8081` returned `X-Iwallet-Environment: STABLE` with the new tag; without the header the test URL still returned `CANARY` |
+| Ramp from the stable side | `canary-90` gave stable 4 of 40 requests (10%) in Traefik's log |
+
+Not measured: the pipeline under real client traffic, a stop/start or reboot with the registry and
+Jenkins in place, and any run with tests enabled.
+
 Not re-measured after the move to canary: namespace isolation (the NetworkPolicies were copied from the
 verified Blue-Green ones) and the Dashboard. "No downtime" is claimed only for this measured gateway
 `/__health` traffic, not for real client sessions.
@@ -122,8 +150,9 @@ verified Blue-Green ones) and the Dashboard. "No downtime" is claimed only for t
 6. **Probes are TCP checks:** the Spring services expose only `metrics,beans` over HTTP, so no real health endpoint exists.
 7. Resource requests and limits are my estimates. Measured usage: gateway ~240 Mi, Spring services 320 to 435 Mi, Kafka ~450 Mi, db ~60 Mi.
 8. `APM_ENABLED=true` in `.env` and no APM server exists, so the agent logs connection errors continuously.
-9. Image versions: stable `hydrogen-v1.6.0` (matches `.env`), canary `hydrogen-v1.7.0`. Schema compatibility
-   of v1.7.0 against the v8 dump is **not verified**.
+9. Image versions: stable started at `hydrogen-v1.6.0` (matches `.env`); the first canary was `hydrogen-v1.7.0`.
+   Since the pipeline was tested, the canary runs v1.6.0 **test builds** tagged `hydrogen-v1.6.0-<commit>`.
+   Schema compatibility of v1.7.0 or later against the v8 dump is **not verified**.
 10. `apigateway/k3s/config/krakend.json`, the certificates, the DB init SQL and the `*-credentials.env`
     files are **copies** (Kustomize cannot read outside a folder). Re-copy after changing the originals.
 11. HTTPS on 8080/8081 uses Traefik's self-signed default certificate (clients must accept it); no real certificate was configured.
@@ -138,20 +167,35 @@ verified Blue-Green ones) and the Dashboard. "No downtime" is claimed only for t
     this work from 10.194.253.220 to 192.168.1.113), pods lose access to the API server and cluster DNS until
     `sudo systemctl restart k3s` is run. Running pods keep running. See troubleshooting.
 
-## Cleanup of the old Blue-Green stacks
+16. **CI/CD limits.**
+    - The build **skips the tests**, like the project's own `build.sh`. The pipeline does not call `build.sh`, because
+      that script stops and removes Docker containers named like the service, deletes all dangling images and runs
+      `mvn versions:set` on the poms.
+    - Jenkins **polls** GitHub every ~2 min (GitHub cannot call a laptop); it needs one manual run with
+      `BUILD_ALL` to read the `Jenkinsfile`.
+    - The pipeline **edits the overlay in the Demo folder and does not commit it**; Git keeps the last
+      tag you committed. Promoting a build to "the version" is still manual (ramp with `canary-N`).
+    - While a ramp is under way (both sides above 0%) new commits make the build **fail on purpose**; rerun
+      with `BUILD_ALL` after finishing or rolling back, because Jenkins will not retry a commit it already saw.
+    - A new pod is Ready on a TCP probe before Spring has started (20 to 60 s), which is why builds only
+      go to the side with no traffic.
+    - **Jenkins has the Docker socket and cluster-admin on this K3s** (root-equivalent on this machine). It
+      listens on 127.0.0.1:9090 with an admin login; the installed plugins carried four published security
+      advisories at install time. Do not expose the port.
+    - The registry has no password, listens on 127.0.0.1 only, never deletes old tags, and works for K3s only
+      because it runs on the same machine as a single node.
+    - Linux only (host networking and the Docker socket path); macOS and Windows would need changes.
+17. After a restart, K3s once refused to use the imported `customermgmt:hydrogen-v1.6.0` image (it tried to
+    download it); the cause was not investigated. Stable now pulls from the registry too, which avoids it.
 
-The Blue-Green manifests were removed from this folder. If `iwallet-blue` and `iwallet-green` still exist in the
-cluster, their routes were already deleted (so they receive no traffic), and the database and Kafka network
-policies still allow them. After deleting the two namespaces, apply the clean policies:
+## Old Blue-Green stacks
 
-```
-kubectl delete namespace iwallet-blue iwallet-green
-kubectl apply -k iwallet-k3s/policies/network-policies
-```
+`iwallet-blue` and `iwallet-green` were deleted and the clean network policies applied.
 
 ## Created files
 
 `iwallet-k3s/` (this folder), `customerMgmt/k3s/`, `programMngrMgmt/k3s/`, `apigateway/k3s/`,
-`infrastructure/db/k3s/`, `infrastructure/mq/k3s/`, root `.gitignore`. Copied unmodified from the
+`infrastructure/db/k3s/`, `infrastructure/mq/k3s/`, `ci/`, `Jenkinsfile`, `iwallet-k3s/routing/stable-direct/`,
+root `.gitignore`. Copied unmodified from the
 original repo: source of the four services, their compose files, `common/`, `pom.xml`, db scripts, `.env`.
 No existing Docker Compose file was modified.

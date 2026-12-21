@@ -1,7 +1,8 @@
 # Runbook — manual commands (canary deployment)
 
-Run everything from the Demo root unless stated. One command at a time; there are no scripts
-(except the Dashboard helper in step 15).
+Run everything from the Demo root unless stated. The commands below are the manual equivalents of the
+scripts (`scripts/start.sh`, `scripts/stop.sh`, the Dashboard helper in step 15) and of the CI pipeline
+(`ci/`, step 13 and 17); run one at a time.
 
 ```
 cd /home/nirajkumar/practice/Demo
@@ -16,11 +17,11 @@ bash iwallet-k3s/scripts/stop.sh --all     # also stop K3s and all its container
 ```
 
 `start.sh` runs steps 0 to 9 below in order and can be run again at any time. It starts K3s if it is down,
-imports any missing images, configures Traefik only if needed, brings up the database, Kafka and both
+starts the local image registry if it is down, imports the Kafka image if missing, configures Traefik only if needed, brings up the database, Kafka and both
 tracks, waits until the Spring services really log `Started`, **keeps an existing canary split**
 (it only applies `canary-0` when none exists), starts the two port-forwards, and prints a health check.
-It never stores a password: `sudo` asks you, and only when K3s must be started or restarted or an
-image must be imported. If your Wi-Fi address changed since K3s started, it says so and offers to restart K3s.
+It never stores a password: `sudo` asks you, and only when K3s must be started or restarted or the
+Kafka image must be imported (the `ewallet/*` images come from the registry, no sudo). If your Wi-Fi address changed since K3s started, it says so and offers to restart K3s.
 `stop.sh` only stops port-forwards that `start.sh` started (pid files in `scripts/.run/`).
 The manual steps below are what the scripts do, in case one of them needs to be run alone.
 
@@ -42,28 +43,35 @@ ss -ltn | grep -E ':(8080|8081)\b' || echo "8080/8081 free"
 If the node IP shown here differs from `ip -4 addr show` (the machine changed Wi-Fi), see
 troubleshooting: K3s must be restarted (`sudo systemctl restart k3s`).
 
-## 1. Images (build, tag, export, import, verify)
+## 1. Images: the local registry
 
-K3s uses containerd, not Docker, so Docker images must be imported into the `k8s.io` namespace
-(the plain `default` namespace is invisible to the kubelet). `k8s.io` is containerd's name; it is not
-a folder name.
+The stable and canary overlays pull the `ewallet/*` images from a **local registry** at `localhost:5000`
+(Docker container `iwallet-registry`), not from Docker's own store: K3s uses containerd, which cannot see
+Docker's images. containerd reaches `127.0.0.1:5000` over plain HTTP (it allows that for localhost) with no
+login, so no K3s setting and no sudo are involved. This only works because the registry runs on the same
+machine as the single K3s node.
 
 ```
-# Build (needs the jar in <service>/target/). Explicit version tags:
-docker build -t ewallet/customermgmt:hydrogen-v1.6.0   customerMgmt
-docker build -t ewallet/programmngr-mgmt:hydrogen-v1.6.0 programMngrMgmt
-
-# Export and import (sudo password required):
-docker save ewallet/customermgmt:hydrogen-v1.6.0 ewallet/customermgmt:hydrogen-v1.7.0 \
-            ewallet/programmngr-mgmt:hydrogen-v1.6.0 ewallet/programmngr-mgmt:hydrogen-v1.7.0 \
-            apache/kafka:4.1.0 | sudo k3s ctr -n k8s.io images import -
-
-# Verify:
-sudo k3s ctr -n k8s.io images ls -q | grep -E 'ewallet|apache/kafka'
+ci/registry/registry.sh up          # create / start the registry (safe to repeat; also done by ci/setup.sh)
+ci/registry/registry.sh status      # is it answering, which images and tags it holds
 ```
 
-Pods use `imagePullPolicy: IfNotPresent`, so imported images are used and nothing is pulled from a registry.
-`krakend:2.10.2` and `postgres:15` are public images that K3s pulls itself.
+Normally the pipeline builds and pushes (step 13). By hand, for one service and tag:
+
+```
+docker build -t localhost:5000/ewallet/customermgmt:hydrogen-v1.6.0 customerMgmt     # needs the jar in customerMgmt/target/
+docker push  localhost:5000/ewallet/customermgmt:hydrogen-v1.6.0
+curl -s http://127.0.0.1:5000/v2/ewallet/customermgmt/tags/list
+```
+
+Only `apache/kafka:4.1.0` is still imported into containerd (`start.sh` does it when missing, needs sudo):
+
+```
+docker save apache/kafka:4.1.0 | sudo k3s ctr -n k8s.io images import -
+```
+
+`krakend:2.10.2` and `postgres:15` are public images that K3s pulls itself. Pods use
+`imagePullPolicy: IfNotPresent`: a tag is downloaded once per node, so every build needs a new tag.
 
 ## 2. Namespaces, database, Kafka
 
@@ -139,7 +147,11 @@ kubectl -n iwallet-stable logs deploy/programmngr-service | grep -E 'Started .* 
 ```
 kubectl apply -k iwallet-k3s/routing/primary/canary-0
 kubectl apply -k iwallet-k3s/routing/canary-direct
+kubectl apply -k iwallet-k3s/routing/stable-direct
 ```
+
+`stable-direct` adds a second test route on the same test URL: only requests with the header
+`X-Iwallet-Target: stable` reach `iwallet-stable` (see step 13); all others still reach the canary.
 
 `canary-0` = 0% of the main URL goes to the canary. The folders `canary-0`, `canary-10`, `canary-20` ... `canary-90`,
 `canary-100` (and `canary-25`) differ only in the two weights. `canary-N` = N% to the canary.
@@ -200,6 +212,9 @@ SQL
 
 ## 10. Run a canary rollout
 
+This is the usual case: the new build is in the canary (canary was at 0%). If the build went to
+`iwallet-stable` instead (canary was at 100%), use the second row of the table in step 13.
+
 1. Test the canary alone on the test URL (it gets no real traffic yet):
    ```
    curl -k -si https://127.0.0.1:8081/__health | grep -i x-iwallet
@@ -224,6 +239,7 @@ kubectl apply -k iwallet-k3s/routing/primary/canary-0
 ```
 
 Nothing is rebuilt or redeployed. The canary keeps running, idle, so you can read its logs.
+If the new build is in `iwallet-stable` (ramping from the canary at 100%), abort with `canary-100` instead.
 
 ## 12. Watch the split and the errors
 
@@ -253,48 +269,58 @@ Continuous-request test while changing weights (a failed request is any status o
 for i in $(seq 1 500); do curl -k -s -o /dev/null -w '%{http_code}\n' -m 2 https://127.0.0.1:8080/__health; sleep 0.03; done | sort | uniq -c
 ```
 
-## 13. Finish a rollout / next release
+## 13. Releases: a new build goes to the side with no traffic
 
-The cycle repeats: **canary runs the new version, stable runs the current one.** After the canary reaches 100%,
-the stable track still holds the OLD version, so it has to catch up before the next release can start.
+Jenkins (step 17) or `ci/pipeline/build-and-push.sh <customermgmt|programmngr>` reads the split first and picks the target:
 
-**A. Finish the rollout (stable takes over the new version).** Keep the canary at 100% while stable updates.
-A pod shows Ready after a few seconds, but a Spring service needs 55 to 70 s to really start, so do not send
-traffic back until the log says `Started`.
+| Split | New build goes to | Test it | Then ramp it |
+|---|---|---|---|
+| canary 0%, stable 100% | `iwallet-canary` | `curl -k -si https://127.0.0.1:8081/__health \| grep -i x-iwallet` | `canary-10`, `canary-20` ... `canary-100` |
+| canary 100%, stable 0% | `iwallet-stable` | `curl -k -si -H 'X-Iwallet-Target: stable' https://127.0.0.1:8081/__health \| grep -i x-iwallet` | `canary-90` (stable 10%), `canary-80` ... `canary-0` |
+| anything in between | nobody: the script exits with an error | | finish the release or `canary-0`, then rerun |
+
+The script never changes traffic and never touches the side that serves users, so there is no longer a
+"copy the new version into stable" step. When the new side reaches 100% the release is complete, and the
+next build goes to the other side automatically. The namespaces keep their names, so after a release
+`iwallet-stable` may be the idle side while the canary serves everyone; the header `X-Iwallet-Environment`
+shows the namespace, not who is live.
+
+What happens, as seven scripts in `ci/pipeline/` (each does one job and can be run alone; `build-and-push.sh` just runs them
+in order, and Jenkins runs them as seven stages): `pick-target.sh` (choose the idle side or refuse), `build-image.sh`
+(Maven build, `docker build`, tag `<pom version>-<commit>`), `push-image.sh` (to `localhost:5000`), `set-image-tag.sh`
+(writes the tag into the target's overlay: `images:` `newTag`, the two `iWALLET_VERSION` patches and the
+`X-Iwallet-Release` header; fails if fewer than 3 lines carry it), `deploy.sh` (checks again that the side is still
+idle, then `kubectl apply -k`; Kubernetes rolls the pods and K3s pulls the new tag), `wait-started.sh` (waits for the log
+line `Started ... in`) and `next-steps.sh` (prints test, ramp and roll-back commands). They pass `TARGET`, `TAG` and
+`REF` in `.ci-state/<service>.env`. The overlay is edited in the folder named by `DEPLOY_DIR` and is **not committed**.
+Details: [ci/README.md](../../ci/README.md).
+
+The script does its own build and deliberately does **not** call the services' `build.sh`: that script stops and removes
+any Docker container named like the service, deletes all dangling images and runs `mvn versions:set` on the poms.
+
+By hand, from your checkout (the build runs on the machine with Docker, Maven and the cluster):
 
 ```
-# 1. stable gets the version the canary has (replaces the tag in all 5 places of the file)
-sed -i 's/hydrogen-v1.6.0/hydrogen-v1.7.0/g' iwallet-k3s/applications/overlays/stable/kustomization.yaml
-grep -n 'hydrogen-v' iwallet-k3s/applications/overlays/stable/kustomization.yaml     # check
-kubectl apply -k iwallet-k3s/applications/overlays/stable --server-side
-# 2. wait until both Spring services of stable have really started
-kubectl -n iwallet-stable rollout status deploy/customermgmt-service deploy/programmngr-service
-kubectl -n iwallet-stable logs deploy/customermgmt-service  | grep -E 'Started .* in'
-kubectl -n iwallet-stable logs deploy/programmngr-service   | grep -E 'Started .* in'
-# 3. send everyone back to stable (now the new version)
-kubectl apply -k iwallet-k3s/routing/primary/canary-0
+DRY_RUN=1 ci/pipeline/build-and-push.sh customermgmt        # only prints the target and why
+ci/pipeline/pick-target.sh customermgmt                      # any single step can be run on its own, e.g. just the decision
+DEPLOY_DIR=$PWD ci/pipeline/build-and-push.sh customermgmt  # builds, pushes, deploys to the idle side
+FORCE_TARGET=canary ci/pipeline/build-and-push.sh customermgmt   # skip the traffic check (manual use only)
 ```
 
-**B. Deploy the next release to the canary** (the canary is now idle, so nothing is at risk):
+Stepping the traffic (any direction, same folders):
 
 ```
-# 1. import the new image into K3s (step 1), e.g. v1.8.0:
-docker save ewallet/customermgmt:hydrogen-v1.8.0 ewallet/programmngr-mgmt:hydrogen-v1.8.0 | sudo k3s ctr -n k8s.io images import -
-# 2. canary gets the new version (replaces the tag in all 5 places of the file)
-sed -i 's/hydrogen-v1.7.0/hydrogen-v1.8.0/g' iwallet-k3s/applications/overlays/canary/kustomization.yaml
-grep -n 'hydrogen-v' iwallet-k3s/applications/overlays/canary/kustomization.yaml     # check
-kubectl apply -k iwallet-k3s/applications/overlays/canary --server-side
-# 3. wait for the real start, then test it alone on the test URL
-kubectl -n iwallet-canary logs deploy/programmngr-service | grep -E 'Started .* in'
-curl -k -si https://127.0.0.1:8081/__health | grep -i x-iwallet     # X-Iwallet-Release: hydrogen-v1.8.0
+kubectl apply -k iwallet-k3s/routing/primary/canary-10      # canary 10%, stable 90%
+kubectl apply -k iwallet-k3s/routing/primary/canary-90      # canary 90%, stable 10%
+kubectl apply -k iwallet-k3s/routing/primary/canary-0       # everyone on stable
+kubectl apply -k iwallet-k3s/routing/primary/canary-100     # everyone on the canary
 ```
 
-Then go back to step 10 (`canary-10`, `canary-20`, ... `canary-100`). The five tag places in an
-overlay are the two `newTag` lines, the two `iWALLET_VERSION` patches and the `X-Iwallet-Release` header.
-`start.sh` reads the tags from the overlays, so it imports the right images without being edited.
-If the new release is bad at any point, `canary-0` returns everyone to stable.
+Roll back at any time with the folder that sends everyone to the side that was live (`canary-0` or
+`canary-100`); that side was never touched, so it still runs the previous version. A pod shows Ready after a
+few seconds but Spring needs 20 to 70 s, which is why builds never go to a side that has traffic.
 
-Both tracks use the same database and the same Kafka consumer groups. The new version must work with the
+Both sides use the same database and the same Kafka consumer groups. The new version must work with the
 current database schema, and the canary consumes real messages.
 
 ## 14. Status, logs, scaling, diffs
@@ -339,6 +365,7 @@ Open https://localhost:8443 (self-signed certificate), paste the token. The acco
 ```
 kubectl delete -k iwallet-k3s/routing/primary/canary-0 --ignore-not-found
 kubectl delete -k iwallet-k3s/routing/canary-direct --ignore-not-found
+kubectl delete -k iwallet-k3s/routing/stable-direct --ignore-not-found
 kubectl delete namespace iwallet-stable iwallet-canary iwallet-infra
 kubectl get pv                                   # volumes are kept (Retain)
 kubectl delete pv <names of the released iwallet PVs>
@@ -348,3 +375,22 @@ kubectl delete -f iwallet-k3s/routing/traefik-entrypoints.yaml   # Traefik resta
 ```
 
 Deleting the namespaces deletes the data in the database. Keep `iwallet-infra` to keep the data.
+
+CI containers (not part of the cluster) are removed separately: `docker rm -f iwallet-jenkins`
+(its data stays in the volume `iwallet-jenkins-home`), `ci/registry/registry.sh down` (keeps the images) or
+`ci/registry/registry.sh purge` (deletes them).
+
+## 17. CI pipeline (Jenkins)
+
+```
+ci/setup.sh                 # checks prerequisites, creates the registry, builds and starts Jenkins (127.0.0.1:9090)
+docker logs --tail 30 iwallet-jenkins
+docker exec iwallet-jenkins cat /var/jenkins_home/secrets/initialAdminPassword      # first unlock only
+docker stop iwallet-jenkins          # / docker start iwallet-jenkins (it also restarts with Docker)
+```
+
+The one-time Jenkins setup (admin user, a read-only Git token as credential `git-read`, the Pipeline job on
+`*/main` with Script Path `Jenkinsfile`, first run with `BUILD_ALL`) is in [ci/README.md](../../ci/README.md).
+Jenkins checks the branch every ~2 minutes. A build log is in the Jenkins page, or
+`docker exec iwallet-jenkins tail -80 /var/jenkins_home/jobs/iwallet-canary/builds/<n>/log`.
+Names and ports are in `ci/config.env`.

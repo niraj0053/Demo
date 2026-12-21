@@ -27,6 +27,15 @@ of real visitors use it (say 1 visitor in 10), watch whether anything goes wrong
 the share. If something looks bad, we set the share back to zero. Users always use the same address
 (`https://127.0.0.1:8080`) and never choose a version themselves.
 
+**The assembly line (Jenkins).** When a developer saves a change on the `main` branch, a robot called
+**Jenkins** notices within a couple of minutes. It builds the program, packs it into a labelled box
+(an **image**, with a unique tag such as `hydrogen-v1.6.0-28f0f45`), and puts the box on a shelf in a
+**registry** (a private warehouse on the same computer, address `localhost:5000`). Then it installs the
+new box on the floor that has **no visitors at that moment** (normally the canary; the stable floor if
+the canary currently serves everybody), so real users are never disturbed. Jenkins never moves
+visitors; a person does that with the dial (file 32). If someone is in the middle of moving visitors,
+Jenkins refuses to install anything and says why.
+
 ## Part 2 — A building analogy for the words you will see
 
 | Word | Think of it as | In our setup |
@@ -87,6 +96,7 @@ the real comments in the files, to keep things simple.
 | `iwallet-k3s/applications/` | The stable / canary "photocopy" settings |
 | `iwallet-k3s/policies/network-policies/` | The security doors |
 | `iwallet-k3s/routing/` | The entrance guard and the traffic splitter (how much goes to the canary) |
+| `ci/` and `Jenkinsfile` | The assembly line: the Jenkins robot, the registry warehouse and the build script (see Part 4b) |
 
 Files that are not YAML but are used alongside them: `db-credentials.env` (the passwords, kept out
 of git), `initdb/*.sql` (instructions that create the database tables), `krakend.json` (the
@@ -475,7 +485,7 @@ spec:
       containers:
         - name: customermgmt             # The program inside
           image: ewallet/customermgmt    # Recipe name (the VERSION is added by the stable / canary overlay)
-          imagePullPolicy: IfNotPresent  # Use our imported copy; never download
+          imagePullPolicy: IfNotPresent  # Download a version from our registry only if this computer does not have it yet
           ports:
             - name: http                 # Name the door
               containerPort: 8080        # It listens on 8080
@@ -742,10 +752,12 @@ labels:                                  # Add a sticky note to everything:
       iwallet.io/track: stable           #   "this is the stable copy"
     includeSelectors: false              #   but don't change how pods are found (that would break things)
     includeTemplates: true               #   do stick it on the pods
-images:                                  # Which VERSION of each service to run:
+images:                                  # Which VERSION of each service to run, and where to fetch it:
   - name: ewallet/customermgmt           #   Customer Management...
+    newName: localhost:5000/ewallet/customermgmt   # ...taken from our own registry (the warehouse)...
     newTag: hydrogen-v1.6.0              #   ...version 1.6.0
   - name: ewallet/programmngr-mgmt       #   Program Management...
+    newName: localhost:5000/ewallet/programmngr-mgmt
     newTag: hydrogen-v1.6.0              #   ...version 1.6.0
 patches:                                 # Small edits:
   - target: {kind: ConfigMap, name: customermgmt-config}   #   in Customer Management's notice board,
@@ -760,12 +772,18 @@ patches:                                 # Small edits:
       - {op: replace, path: /spec/headers/customResponseHeaders/X-Iwallet-Release, value: hydrogen-v1.6.0} # and the version
 ```
 
-`overlays/canary/kustomization.yaml` is identical except: `iwallet-canary`, `canary`, `CANARY`, and
-every version is `hydrogen-v1.7.0` (the "new release" being tried out).
+`overlays/canary/kustomization.yaml` is identical except: `iwallet-canary`, `canary`, `CANARY`, and the
+version numbers, which are whatever the last build wrote there.
 
-The **stable** copy is the version everyone uses (v1.6.0). The **canary** copy is the new version
-(v1.7.0), which receives only the share of visitors chosen in file 32. When a rollout is finished,
-the stable overlay is edited to the new version (see file 32).
+**The version lines are written by the assembly line, not by hand.** When Jenkins builds a new version it
+rewrites exactly three kinds of lines in the overlay of the floor that gets the build: the `newTag`,
+the two `iWALLET_VERSION` values and the `X-Iwallet-Release` label. The other overlay is not touched, and
+neither are the service folders (files 9 to 21), which name the image without any version. The edit is
+made in the folder on this computer and is not saved back to Git.
+
+Which overlay gets the build depends on the dial (file 32): the canary overlay while the canary has 0% of
+the visitors, the stable overlay while the canary has 100%. The floor that serves visitors is never
+overwritten, so it keeps the previous version and rolling back is just turning the dial.
 
 ---
 
@@ -1014,7 +1032,8 @@ resources:
 
 ### 32. `routing/primary/canary-0`, `canary-10`, `canary-25`, `canary-50`, `canary-100` — the dial
 
-Five tiny folders, each with one `kustomization.yaml`. They copy the base (files 29–31) and change
+Twelve tiny folders (`canary-0`, `-10`, `-20`, `-25`, `-30` ... `-90`, `-100`), each with one `kustomization.yaml`.
+The table below shows five of them. They copy the base (files 29–31) and change
 only the two weights. `routing/primary/canary-10/kustomization.yaml` is:
 
 ```yaml
@@ -1030,7 +1049,7 @@ patches:                                 # Edit two numbers:
       - {op: replace, path: /spec/weighted/services/1/weight, value: 10}   # canary share = 10
 ```
 
-The five folders differ only in those two numbers. `canary-NN` means **NN% of the visitors go to the canary**:
+The folders differ only in those two numbers. `canary-NN` means **NN% of the visitors go to the canary**:
 
 | Folder | Stable share | Canary share | What it means |
 |---|---|---|---|
@@ -1044,12 +1063,14 @@ The five folders differ only in those two numbers. `canary-NN` means **NN% of th
 `kubectl apply -k iwallet-k3s/routing/primary/canary-25`. The main address does not change; only the
 ratio behind it does.
 
-**Finishing a rollout** (the canary has proved itself): set the image tags in
-`applications/overlays/stable/kustomization.yaml` to the new version, apply the stable overlay (the
-stable floor is updated step by step), and then apply `routing/primary/canary-0` so that all
-visitors go back to the stable floor, which now runs the new version.
+**The dial works in both directions.** After the canary reaches 100%, the assembly line puts the next
+build on the stable floor (which now has nobody). To bring visitors to it, turn the dial the other way:
+`canary-90` gives the stable floor 1 visitor in 10, `canary-80` gives it 2 in 10, and so on down to
+`canary-0`. There is no "copy the new version across" step any more.
 
-**Rolling back** at any point: apply `routing/primary/canary-0`. The canary receives nobody.
+**Rolling back** at any point: apply the folder that sends everybody to the floor that was serving them,
+`canary-0` (stable) or `canary-100` (canary). That floor was never changed, so it still runs the
+previous version.
 
 ### 33. `routing/canary-direct/ingressroute.yaml` — the test address that always reaches the canary
 
@@ -1088,10 +1109,58 @@ resources:
   - ingressroute.yaml                    # the signpost above
 ```
 
+### 33b. `routing/stable-direct/ingressroute.yaml` — the test address for the stable floor
+
+The test address (8081) normally reaches the canary. When the assembly line has put a new build on the
+**stable** floor (while nobody uses it), we need a way to try that build too, without using the dial.
+
+```yaml
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute                       # Another signpost
+metadata:
+  name: api-gateway-stable-direct        # "straight to the stable floor"
+  namespace: iwallet-stable              # It stands on the stable floor
+spec:
+  entryPoints:
+    - preview                            # At the same test entrance (8081)
+  routes:
+    - match: PathPrefix(`/`) && Header(`X-Iwallet-Target`, `stable`)   # Only visitors who carry the note "X-Iwallet-Target: stable"
+      kind: Rule
+      priority: 1000                     # This signpost wins over the canary one when both fit
+      middlewares:
+        - name: environment-headers      # Add the STABLE/CANARY label (it says STABLE on this floor)
+      services:
+        - name: api-gateway              # Send the visitor to the gateway on this (stable) floor
+          port: https
+          scheme: https
+          serversTransport: api-gateway
+```
+
+Without the note, the test address still goes to the canary exactly as before. Try it with
+`curl -k -H 'X-Iwallet-Target: stable' https://127.0.0.1:8081/__health`. The label shows the **name of the
+floor** (`STABLE`), not whether that floor is the one visitors use right now.
+
+### 34b. `routing/stable-direct/kustomization.yaml`
+
+Same shape as file 34: it lists `ingressroute.yaml`.
+
 The Blue/Green approach used earlier (two copies and a switch that moved all visitors at once) has
 been replaced by the files above, so there is no longer any "switch" folder.
 
 ---
+
+## Part 4b — The assembly line files (not YAML, but they decide what the YAML says)
+
+| File | In plain words |
+|---|---|
+| `Jenkinsfile` | The robot's to-do list. Every ~2 minutes: check the `main` branch; if something changed in the Customer Management or Program Management folders (or the shared `common` folder), build that service. A "first run" has nothing to compare with, so it builds nothing unless the box "build all" is ticked. |
+| `ci/pipeline/pick-target.sh`, `build-image.sh`, `push-image.sh`, `set-image-tag.sh`, `deploy.sh`, `wait-started.sh`, `next-steps.sh` | The robot's hands, **one script per job**, so that if something goes wrong you can tell which job failed and run just that one again. (1) Look at the dial and choose the floor with no visitors, or refuse if both floors have visitors; (2) build the program and pack it into a box labelled `version-commit`; (3) put the box in the warehouse; (4) write the new label into that floor's overlay (file 23); (5) tell Kubernetes to apply the overlay, after checking once more that the floor is still empty; (6) wait until the program says "Started"; (7) print what to do next. None of them touches the dial. |
+| `ci/pipeline/build-and-push.sh`, `ci/pipeline/lib.sh` | `build-and-push.sh` only runs the seven jobs above in order, for doing it by hand. `lib.sh` is the shared notepad of settings that all of them read (it does no job itself). |
+| `ci/registry/registry.sh` | Starts and checks the warehouse (a small Docker program called a registry) on this computer, reachable only from this computer. Knows nothing about iWallet. |
+| `ci/jenkins/Dockerfile`, `ci/jenkins/run.sh` | Build and start the robot itself, inside Docker, on `127.0.0.1:9090`. It is given the right to use Docker and `kubectl`, which means it can do anything on this machine: keep its door closed. |
+| `ci/setup.sh`, `ci/config.env` | One command that checks what is needed, starts the warehouse and the robot; the ports and names are in the small settings file. |
+
+How a stable-floor build is tried: see file 33b. How a visitor share moves to it: file 32.
 
 ## Part 5 — The whole picture in one paragraph
 
@@ -1108,3 +1177,5 @@ stable floor and 1 to the canary; the `preview` entrance leads only to the canar
 Turning the dial is one command that changes two numbers, and setting the canary share back to zero
 is the rollback. The guard keeps a diary of every visit so we can see how each copy is doing.
 Kustomize files only pack all of this together, and make the stable and canary copies from the same master.
+Finally, an assembly line (Jenkins) turns every saved change into a labelled image in a local warehouse and installs
+it on whichever floor has no visitors, leaving the dial, and therefore the decision to release, to a person.

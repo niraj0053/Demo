@@ -18,3 +18,6 @@ apigateway/k3s/certificates/
 
 # Local tooling, not part of the project
 .github/modernize/
+
+# CI state passed between pipeline steps
+.ci-state/

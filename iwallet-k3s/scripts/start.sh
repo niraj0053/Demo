@@ -212,6 +212,7 @@ else
   ok "main URL: stable 100% / canary 0% (canary-0)"
 fi
 kubectl apply -k iwallet-k3s/routing/canary-direct >/dev/null
+kubectl apply -k iwallet-k3s/routing/stable-direct >/dev/null
 ok "test URL always reaches the canary"
 
 # ---------------------------------------------------------------- 8. port-forwards

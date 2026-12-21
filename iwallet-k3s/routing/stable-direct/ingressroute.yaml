@@ -1,0 +1,29 @@
+# Test address for the STABLE namespace, on the same test URL (https://127.0.0.1:8081).
+# It matters when the CI pipeline has put a new build into iwallet-stable (that happens while the
+# canary carries 100% of the traffic and stable is idle). Send the header
+#   X-Iwallet-Target: stable
+# and the request goes to iwallet-stable instead of the canary. Without the header the test URL
+# still reaches the canary, so nothing changes for existing use. Responses carry
+# X-Iwallet-Environment: STABLE (the namespace name, not the role).
+#   curl -k -H 'X-Iwallet-Target: stable' https://127.0.0.1:8081/__health
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: api-gateway-stable-direct
+  namespace: iwallet-stable
+  labels:
+    app.kubernetes.io/name: api-gateway
+spec:
+  entryPoints:
+    - preview
+  routes:
+    - match: PathPrefix(`/`) && Header(`X-Iwallet-Target`, `stable`)
+      kind: Rule
+      priority: 1000                  # must beat the canary route, whose priority is its rule length
+      middlewares:
+        - name: environment-headers
+      services:
+        - name: api-gateway
+          port: https
+          scheme: https
+          serversTransport: api-gateway
